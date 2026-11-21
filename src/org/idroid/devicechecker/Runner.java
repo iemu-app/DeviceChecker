@@ -215,8 +215,7 @@ final class Runner implements Reporter {
     private static Result crashed(Throwable t) {
         StringWriter trace = new StringWriter();
         t.printStackTrace(new PrintWriter(trace));
-        return Result.builder().line(trace.toString().trim())
-                .fail("Error: " + t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage()));
+        return Result.builder().line(trace.toString().trim()).fail("Error: " + org.idroid.devicechecker.util.Errors.describe(t));
     }
 
     // Reporter.

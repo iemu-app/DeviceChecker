@@ -69,6 +69,10 @@ abstract class VideoDecodeCheck extends Check {
             Media.Decoded decoded;
             try {
                 decoded = Media.decode(extractor, format, codec, null, signal, 30_000);
+            } catch (MediaCodec.CodecException e) {
+                // A decoder the platform lists but cannot open (no video device behind it,
+                // as in the iOS Simulator) fails here; the codec's name stays in the report.
+                return b.fail(name + " failed: " + org.idroid.devicechecker.util.Errors.describe(e));
             } finally {
                 codec.release();
             }
