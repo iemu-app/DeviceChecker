@@ -150,6 +150,11 @@
     <string name="check_webview_region_desc">網頁隨清單捲動、接收自己的觸控、被對話框蓋住</string>
     <string name="check_network">網路</string>
     <string name="check_network_desc">網路類型、計量狀態、DNS 與 HTTPS；換網路後可再測一次</string>
+    <string name="check_lan_listener">從網路連入</string>
+    <string name="check_lan_listener_desc">iPhone 所在網路上的另一台裝置打開這個 app 提供的網頁</string>
+    <string name="lan_listener_prompt">在同一個 Wi-Fi 或網路上的另一台裝置（電腦或另一支手機）用瀏覽器打開 %1$s。網頁打開就算通過。請用一般方式啟動 iDroid 再執行。</string>
+    <string name="lan_listener_page">iDroid DeviceChecker：網路已連到這台裝置，請回到 iPhone。</string>
+    <string name="lan_listener_page_self">iDroid DeviceChecker：這是 iPhone 自己。請在另一台裝置打開這個網址。</string>
     <string name="check_background">背景存活</string>
     <string name="check_background_desc">切到其他 iOS app 5 分鐘，guest 與 app 都要還在</string>
 

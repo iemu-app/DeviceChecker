@@ -157,6 +157,11 @@
     <string name="check_webview_region_desc">The web page scrolls with the list, takes its touches and stays under dialogs</string>
     <string name="check_network">Network</string>
     <string name="check_network_desc">Network type, metered state, DNS and HTTPS; run it again after switching networks</string>
+    <string name="check_lan_listener">Reachable from the network</string>
+    <string name="check_lan_listener_desc">Another device on the iPhone\'s network opens a page this app serves</string>
+    <string name="lan_listener_prompt">On another device on the same Wi-Fi or network (a computer or another phone), open %1$s in a browser. The check passes when the page opens. Run it from a normal launch of iDroid.</string>
+    <string name="lan_listener_page">iDroid DeviceChecker: the network reached this device. Go back to the iPhone.</string>
+    <string name="lan_listener_page_self">iDroid DeviceChecker: this is the iPhone itself. Open the address on another device.</string>
     <string name="check_background">Background survival</string>
     <string name="check_background_desc">Leave for another iOS app for 5 minutes; the guest and the app must survive</string>
 

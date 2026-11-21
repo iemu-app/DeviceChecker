@@ -39,12 +39,17 @@ import java.util.concurrent.TimeUnit;
  * The network Android sees: transports, metered and validated state (iDroid
  * maps iOS's cellular and Low Data Mode to a metered network), an uncached
  * DNS lookup and an HTTPS request. The person may switch the iPhone's network
- * and run it again; every run is kept for the report.
+ * and run it again; every run is kept for the report. iDroid mirrors the
+ * iPhone's network, so a run also records whether the name server is the
+ * host's, whether the address changed since the previous run (a hash, never
+ * the address) and which other interfaces of the iPhone the guest lists.
  */
 public final class NetworkCheck extends Check {
     private static final String HOST = "connectivitycheck.gstatic.com";
     private static final String URL = "https://" + HOST + "/generate_204";
     private static final int TIMEOUT_MS = 10_000;
+    /** The address the host's sockets answer DNS on. */
+    private static final String HOST_NAME_SERVER = "10.255.255.254";
 
     public NetworkCheck() {
         super("network", Section.NETWORK, R.string.check_network, R.string.check_network_desc, Kind.AUTOMATIC);
@@ -60,6 +65,11 @@ public final class NetworkCheck extends Check {
         do {
             reporter.progress(context.getString(R.string.network_progress));
             last = measure(connectivity, signal);
+            List<JSONObject> before = store.records(Store.NETWORK_RUNS);
+            if (!before.isEmpty() && last.has("address_hash")) {
+                last.put("address_changed", !last.optString("address_hash").equals(
+                        before.get(before.size() - 1).optString("address_hash")));
+            }
             store.addRecord(Store.NETWORK_RUNS, last, 10);
             runs++;
             PromptHandle prompt = reporter.show(Prompt.question(context.getString(R.string.network_again_prompt))
@@ -119,7 +129,19 @@ public final class NetworkCheck extends Check {
             run.put("interface", String.valueOf(link.getInterfaceName()));
             run.put("ipv4", v4).put("ipv6", v6).put("dns_servers", link.getDnsServers().size())
                     .put("private_dns", link.isPrivateDnsActive()).put("mtu", link.getMtu());
+            boolean hostNameServer = false;
+            for (InetAddress server : link.getDnsServers())
+                hostNameServer |= HOST_NAME_SERVER.equals(server.getHostAddress());
+            run.put("host_name_server", hostNameServer);
+            for (android.net.LinkAddress address : link.getLinkAddresses()) {
+                if (address.getAddress() instanceof Inet4Address) {
+                    run.put("address_hash", org.idroid.devicechecker.util.Hashes.sha256(
+                            address.getAddress().getAddress()).substring(0, 12));
+                    break;
+                }
+            }
         }
+        run.put("other_interfaces", otherInterfaces(link == null ? null : link.getInterfaceName()));
 
         // DNS without the resolver's cache, so the time is a real lookup.
         final CompletableFuture<List<InetAddress>> answer = new CompletableFuture<>();
@@ -182,11 +204,32 @@ public final class NetworkCheck extends Check {
         return DnsResolver.getInstance();
     }
 
+    /** The names of the interfaces that are up, other than loopback and the active one. */
+    private static String otherInterfaces(String active) {
+        List<String> names = new ArrayList<>();
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> all = java.net.NetworkInterface.getNetworkInterfaces();
+            while (all != null && all.hasMoreElements()) {
+                java.net.NetworkInterface i = all.nextElement();
+                if (i.isUp() && !i.isLoopback() && !i.getName().equals(active)) names.add(i.getName());
+            }
+        } catch (java.net.SocketException e) {
+            return "unreadable: " + e.getMessage();
+        }
+        java.util.Collections.sort(names);
+        return names.isEmpty() ? "none" : String.join(" ", names);
+    }
+
     private static String describe(JSONObject run) {
         if (!run.optBoolean("connected")) return run.optString("time") + ": no active network";
         StringBuilder text = new StringBuilder(run.optString("time")).append(": ").append(run.optString("transports"));
         text.append(", metered ").append(Fmt.yesNo(run.optBoolean("metered")));
         text.append(", validated ").append(Fmt.yesNo(run.optBoolean("validated")));
+        if (run.has("host_name_server"))
+            text.append(", host DNS ").append(Fmt.yesNo(run.optBoolean("host_name_server")));
+        if (run.has("address_changed"))
+            text.append(", address changed ").append(Fmt.yesNo(run.optBoolean("address_changed")));
+        if (run.has("other_interfaces")) text.append(", other interfaces: ").append(run.optString("other_interfaces"));
         if (run.has("dns_ms")) text.append(", DNS ").append(run.optLong("dns_ms")).append(" ms");
         else text.append(", DNS failed (").append(run.optString("dns_error")).append(')');
         int status = run.optInt("https_status", -1);

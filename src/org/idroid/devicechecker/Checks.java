@@ -17,6 +17,7 @@ import org.idroid.devicechecker.checks.H264DecodeCheck;
 import org.idroid.devicechecker.checks.H264EncodeCheck;
 import org.idroid.devicechecker.checks.HevcDecodeCheck;
 import org.idroid.devicechecker.checks.KeyboardCheck;
+import org.idroid.devicechecker.checks.LanListenerCheck;
 import org.idroid.devicechecker.checks.LocationCheck;
 import org.idroid.devicechecker.checks.MediaScanCheck;
 import org.idroid.devicechecker.checks.MemoryCheck;
@@ -99,6 +100,7 @@ public final class Checks {
                 new WebViewRegionCheck(),
                 // Network & background
                 new NetworkCheck(),
+                new LanListenerCheck(),
                 new BackgroundCheck());
     }
 }
