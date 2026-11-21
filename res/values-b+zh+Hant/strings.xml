@@ -85,6 +85,9 @@
     <string name="check_gpu_desc">畫出已知圖樣並讀回比對，再測 1080p 填充率</string>
     <string name="check_ui">畫面繪製</string>
     <string name="check_ui_desc">動畫加捲動 3 秒：每幀時間與掉幀比例</string>
+    <string name="check_video_playback">影片播放</string>
+    <string name="check_video_playback_desc">像播放器一樣把 H.264 解到 SurfaceView 播 6 秒：實際顯示的幀數與幀率</string>
+    <string name="video_playback_progress">播放 H.264 範例中…</string>
     <string name="check_rotation">螢幕旋轉</string>
     <string name="check_rotation_desc">轉動裝置，Android 要跟著轉</string>
     <string name="check_decode_h264">H.264 解碼</string>

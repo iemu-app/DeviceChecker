@@ -37,8 +37,8 @@ are all missing is skipped. Grant them beforehand if needed, for example
 
 `auto` runs the automatic checks, which need no person at all:
 `system`, `cpu`, `memory`, `storage`, `gpu`, `ui`, `decode_h264`, `decode_hevc`,
-`encode_h264`, `codecs`, `aac`, `clearkey`, `location`, `network`. `ui` needs
-DeviceChecker on screen; `location` needs a location permission; `network`
+`video_playback`, `encode_h264`, `codecs`, `aac`, `clearkey`, `location`, `network`. `ui` and
+`video_playback` need DeviceChecker on screen; `location` needs a location permission; `network`
 answers its optional "Run again" with Done. A check's kind is `Kind` in its
 constructor. `all` also runs the interactive and manual checks up to their
 first prompt, so it may vibrate, post a notification or set the clipboard
