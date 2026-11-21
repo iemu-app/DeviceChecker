@@ -15,6 +15,7 @@ import android.os.CancellationSignal;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -37,7 +38,7 @@ import java.util.List;
  */
 public final class PreviewCheck extends Check {
     public PreviewCheck() {
-        super("preview", Section.IOS, R.string.check_preview, R.string.check_preview_desc, true);
+        super("preview", Section.IOS, R.string.check_preview, R.string.check_preview_desc, Kind.MANUAL);
     }
 
     @Override

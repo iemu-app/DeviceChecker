@@ -9,6 +9,7 @@ import android.os.SystemClock;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -29,7 +30,7 @@ public final class MediaScanCheck extends Check {
     private static final long INDEX_WAIT_MS = 30_000;
 
     public MediaScanCheck() {
-        super("media_scan", Section.IOS, R.string.check_media_scan, R.string.check_media_scan_desc, false);
+        super("media_scan", Section.IOS, R.string.check_media_scan, R.string.check_media_scan_desc, Kind.INTERACTIVE);
     }
 
     @Override

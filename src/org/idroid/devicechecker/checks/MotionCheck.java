@@ -10,6 +10,7 @@ import android.os.SystemClock;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -28,7 +29,7 @@ public final class MotionCheck extends Check {
     private static final long TIMEOUT_MS = 60_000;
 
     public MotionCheck() {
-        super("motion", Section.AUDIO, R.string.check_motion, R.string.check_motion_desc, false);
+        super("motion", Section.AUDIO, R.string.check_motion, R.string.check_motion_desc, Kind.INTERACTIVE);
     }
 
     /** Tracks how far gravity turned from the first samples and the fastest rotation. */

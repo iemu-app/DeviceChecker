@@ -13,6 +13,7 @@ import android.os.OperationCanceledException;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -31,7 +32,7 @@ public final class MicrophoneCheck extends Check {
     private static final double PASS_DBFS = -50;
 
     public MicrophoneCheck() {
-        super("microphone", Section.AUDIO, R.string.check_microphone, R.string.check_microphone_desc, false);
+        super("microphone", Section.AUDIO, R.string.check_microphone, R.string.check_microphone_desc, Kind.INTERACTIVE);
     }
 
     @Override

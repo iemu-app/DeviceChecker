@@ -9,6 +9,7 @@ import android.os.CancellationSignal;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -25,7 +26,7 @@ public final class SensorsCheck extends Check {
     private static final double TOLERANCE = 1.5;
 
     public SensorsCheck() {
-        super("sensors", Section.AUDIO, R.string.check_sensors, R.string.check_sensors_desc, false);
+        super("sensors", Section.AUDIO, R.string.check_sensors, R.string.check_sensors_desc, Kind.INTERACTIVE);
     }
 
     @Override

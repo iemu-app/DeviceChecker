@@ -14,6 +14,7 @@ import android.os.SystemClock;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -29,7 +30,7 @@ public final class SpeakerCheck extends Check {
     private static final int TONE_HZ = 440;
 
     public SpeakerCheck() {
-        super("speaker", Section.AUDIO, R.string.check_speaker, R.string.check_speaker_desc, true);
+        super("speaker", Section.AUDIO, R.string.check_speaker, R.string.check_speaker_desc, Kind.MANUAL);
     }
 
     @Override

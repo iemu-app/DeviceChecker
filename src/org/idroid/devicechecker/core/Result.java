@@ -46,6 +46,12 @@ public final class Result {
         return new Result(status, summary, key, new LinkedHashMap<>(metrics), details, durationMs, finishedAt);
     }
 
+    /** The same result with another summary and one more details line. */
+    public Result withSummary(String summary, String line) {
+        String text = details.isEmpty() ? line : details + "\n" + line;
+        return new Result(status, summary, key, new LinkedHashMap<>(metrics), text, durationMs, finishedAt);
+    }
+
     public JSONObject toJson() throws JSONException {
         JSONObject json = new JSONObject();
         json.put("status", status.name());

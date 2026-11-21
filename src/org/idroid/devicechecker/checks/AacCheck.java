@@ -13,6 +13,7 @@ import android.util.Base64;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -37,7 +38,7 @@ public final class AacCheck extends Check {
     private static final long STEP_US = 1024L * 1_000_000 / RATE;
 
     public AacCheck() {
-        super("aac", Section.GRAPHICS, R.string.check_aac, R.string.check_aac_desc, false);
+        super("aac", Section.GRAPHICS, R.string.check_aac, R.string.check_aac_desc, Kind.AUTOMATIC);
     }
 
     @Override

@@ -20,6 +20,7 @@ import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.ActivityResult;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -40,7 +41,7 @@ import java.util.List;
  */
 public final class CameraPhotoCheck extends Check {
     public CameraPhotoCheck() {
-        super("camera", Section.IOS, R.string.check_camera, R.string.check_camera_desc, false);
+        super("camera", Section.IOS, R.string.check_camera, R.string.check_camera_desc, Kind.INTERACTIVE);
     }
 
     @Override

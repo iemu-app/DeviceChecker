@@ -11,6 +11,7 @@ import android.text.format.DateFormat;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -29,7 +30,7 @@ import java.util.TimeZone;
  */
 public final class AppearanceCheck extends Check {
     public AppearanceCheck() {
-        super("appearance", Section.IOS, R.string.check_appearance, R.string.check_appearance_desc, true);
+        super("appearance", Section.IOS, R.string.check_appearance, R.string.check_appearance_desc, Kind.MANUAL);
     }
 
     @Override

@@ -22,6 +22,7 @@ import android.widget.ListView;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.ScreenTask;
@@ -42,7 +43,7 @@ public final class UiCheck extends Check {
     private static final long MEASURE_MS = 3000;
 
     public UiCheck() {
-        super("ui", Section.GRAPHICS, R.string.check_ui, R.string.check_ui_desc, false);
+        super("ui", Section.GRAPHICS, R.string.check_ui, R.string.check_ui_desc, Kind.AUTOMATIC);
     }
 
     /** One frame: total duration, deadline (0 when unknown), GPU duration (0 when unknown), intended vsync. */

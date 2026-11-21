@@ -12,6 +12,7 @@ import org.idroid.devicechecker.Session;
 import org.idroid.devicechecker.Store;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -33,7 +34,7 @@ public final class BackgroundCheck extends Check {
     private static final long AWAY_MS = 5 * 60_000;
 
     public BackgroundCheck() {
-        super(ID, Section.NETWORK, R.string.check_background, R.string.check_background_desc, false);
+        super(ID, Section.NETWORK, R.string.check_background, R.string.check_background_desc, Kind.INTERACTIVE);
     }
 
     @Override

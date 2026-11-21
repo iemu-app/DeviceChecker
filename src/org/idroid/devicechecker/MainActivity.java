@@ -162,7 +162,8 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
         }
         mSession.addListener(this);
         mSession.attach(this);
-        handleIntent(getIntent());
+        // A recreated activity has the same intent: an automated run starts only once.
+        if (state == null) handleIntent(getIntent());
         onSessionChanged();
     }
 
@@ -182,10 +183,18 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
         handleIntent(intent);
     }
 
-    /** The notification check's notification, tapped on the device. */
+    /** The notification check's notification tapped on the device, or an automated run from adb. */
     private void handleIntent(Intent intent) {
-        if (intent != null && ACTION_NOTIFICATION_TAP.equals(intent.getAction())) {
+        if (intent == null) return;
+        if (ACTION_NOTIFICATION_TAP.equals(intent.getAction())) {
             mSession.onNotificationTap(intent.getStringExtra(EXTRA_TOKEN));
+        }
+        String run = intent.getStringExtra(Automation.EXTRA_RUN);
+        if (run != null) {
+            boolean clear = intent.getBooleanExtra(Automation.EXTRA_CLEAR, false);
+            intent.removeExtra(Automation.EXTRA_RUN);
+            intent.removeExtra(Automation.EXTRA_CLEAR);
+            mSession.automate(run, clear);
         }
     }
 

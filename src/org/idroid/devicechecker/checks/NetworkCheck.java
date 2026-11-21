@@ -15,6 +15,7 @@ import org.idroid.devicechecker.Session;
 import org.idroid.devicechecker.Store;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -46,7 +47,7 @@ public final class NetworkCheck extends Check {
     private static final int TIMEOUT_MS = 10_000;
 
     public NetworkCheck() {
-        super("network", Section.NETWORK, R.string.check_network, R.string.check_network_desc, false);
+        super("network", Section.NETWORK, R.string.check_network, R.string.check_network_desc, Kind.AUTOMATIC);
     }
 
     @Override

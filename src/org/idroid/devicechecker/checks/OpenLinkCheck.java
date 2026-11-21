@@ -10,6 +10,7 @@ import android.os.CancellationSignal;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -23,7 +24,7 @@ public final class OpenLinkCheck extends Check {
     private static final String URL = "https://example.org/";
 
     public OpenLinkCheck() {
-        super("open_link", Section.IOS, R.string.check_open_link, R.string.check_open_link_desc, true);
+        super("open_link", Section.IOS, R.string.check_open_link, R.string.check_open_link_desc, Kind.MANUAL);
     }
 
     @Override

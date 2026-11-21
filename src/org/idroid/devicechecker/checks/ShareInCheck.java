@@ -9,6 +9,7 @@ import org.idroid.devicechecker.Session;
 import org.idroid.devicechecker.Store;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -31,7 +32,7 @@ public final class ShareInCheck extends Check {
     public static final String ID = "share_in";
 
     public ShareInCheck() {
-        super(ID, Section.IOS, R.string.check_share_in, R.string.check_share_in_desc, false);
+        super(ID, Section.IOS, R.string.check_share_in, R.string.check_share_in_desc, Kind.INTERACTIVE);
     }
 
     @Override

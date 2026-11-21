@@ -9,6 +9,7 @@ import android.os.CancellationSignal;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -24,7 +25,7 @@ import java.nio.charset.StandardCharsets;
  */
 public final class FilesCheck extends Check {
     public FilesCheck() {
-        super("files", Section.IOS, R.string.check_files, R.string.check_files_desc, true);
+        super("files", Section.IOS, R.string.check_files, R.string.check_files_desc, Kind.MANUAL);
     }
 
     @Override

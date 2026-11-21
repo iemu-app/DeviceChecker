@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -27,7 +28,7 @@ public final class RotationCheck extends Check {
     private static final long TIMEOUT_MS = 90_000;
 
     public RotationCheck() {
-        super("rotation", Section.GRAPHICS, R.string.check_rotation, R.string.check_rotation_desc, false);
+        super("rotation", Section.GRAPHICS, R.string.check_rotation, R.string.check_rotation_desc, Kind.INTERACTIVE);
     }
 
     /** What Android shows the app about its orientation at one moment. */

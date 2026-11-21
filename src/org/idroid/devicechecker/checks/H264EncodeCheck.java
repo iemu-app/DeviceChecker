@@ -15,6 +15,7 @@ import android.view.Surface;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -44,7 +45,7 @@ public final class H264EncodeCheck extends Check {
     private static final int BAR_Y = 200;
 
     public H264EncodeCheck() {
-        super("encode_h264", Section.GRAPHICS, R.string.check_encode_h264, R.string.check_encode_h264_desc, false);
+        super("encode_h264", Section.GRAPHICS, R.string.check_encode_h264, R.string.check_encode_h264_desc, Kind.AUTOMATIC);
     }
 
     /** The encoder's output: the codec configuration and each access unit with its time. */

@@ -168,6 +168,7 @@ public final class ReportBuilder {
             check.put("section", entry.check.section().report);
             check.put("title", english.getString(entry.check.title()));
             check.put("manual", entry.check.manual());
+            check.put("kind", entry.check.kind().name().toLowerCase(Locale.ROOT));
             if (result == null) {
                 check.put("status", Status.NOT_RUN.name());
             } else {

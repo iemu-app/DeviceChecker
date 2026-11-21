@@ -12,6 +12,7 @@ import android.os.PersistableBundle;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -42,7 +43,7 @@ public final class ClipboardFromIosCheck extends Check {
     private static final long READ_TIMEOUT_S = 60;
 
     public ClipboardFromIosCheck() {
-        super("clipboard_from_ios", Section.IOS, R.string.check_clipboard_from_ios, R.string.check_clipboard_from_ios_desc, false);
+        super("clipboard_from_ios", Section.IOS, R.string.check_clipboard_from_ios, R.string.check_clipboard_from_ios_desc, Kind.INTERACTIVE);
     }
 
     @Override

@@ -31,12 +31,17 @@ import java.util.concurrent.ExecutionException;
 /**
  * Runs checks one after another on its own thread and is their Reporter.
  * Stopping cancels the current check's signal and interrupts the thread, so a
- * check waiting on the person or the system stops at once.
+ * check waiting on the person or the system stops at once. An automated run
+ * (Automation) answers every prompt Skip at once and asks for no permission.
  */
 final class Runner implements Reporter {
     private final Session mSession;
     private final List<Session.Entry> mQueue;
+    private final boolean mAutomated;
+    private final List<Result> mResults = new ArrayList<>();
     private final Thread mThread;
+    /** Prompts automation answered for the current check. */
+    private volatile int mAutoAnswers;
     private volatile boolean mCancelled;
     private volatile CancellationSignal mSignal;
     private volatile Session.Entry mCurrent;
@@ -64,9 +69,10 @@ final class Runner implements Reporter {
         }
     };
 
-    Runner(Session session, List<Session.Entry> queue) {
+    Runner(Session session, List<Session.Entry> queue, boolean automated) {
         mSession = session;
         mQueue = new ArrayList<>(queue);
+        mAutomated = automated;
         mThread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -98,6 +104,25 @@ final class Runner implements Reporter {
         return mQueue.size();
     }
 
+    boolean automated() {
+        return mAutomated;
+    }
+
+    boolean wasCancelled() {
+        return mCancelled;
+    }
+
+    List<Session.Entry> queue() {
+        return mQueue;
+    }
+
+    /** The results of this run so far, in order; read once the run has finished. */
+    List<Result> results() {
+        synchronized (mResults) {
+            return new ArrayList<>(mResults);
+        }
+    }
+
     private void loop() {
         try {
             for (int i = 0; i < mQueue.size() && !mCancelled; i++) {
@@ -127,6 +152,8 @@ final class Runner implements Reporter {
                 mSession.setStatus(entry, Status.RUNNING);
             }
         });
+        Automation.started(entry.check);
+        mAutoAnswers = 0;
         long start = SystemClock.elapsedRealtime();
         Result result;
         try {
@@ -139,7 +166,12 @@ final class Runner implements Reporter {
         } catch (InterruptedException | OperationCanceledException | CancellationException e) {
             result = cancelled();
         } catch (Throwable t) {
+            if (!mCancelled) Automation.crashed(entry.check, t);
             result = mCancelled ? cancelled() : crashed(t);
+        }
+        if (mAutomated && mAutoAnswers > 0 && result.status == Status.SKIP) {
+            result = result.withSummary("Needs a person: skipped by automation",
+                    "Automation answered " + mAutoAnswers + " prompt(s) with Skip.");
         }
         mSession.post(new Runnable() {
             @Override
@@ -148,7 +180,12 @@ final class Runner implements Reporter {
             }
         });
         Thread.interrupted();
-        mSession.record(entry.check.id(), result.withTiming(SystemClock.elapsedRealtime() - start, System.currentTimeMillis()));
+        Result timed = result.withTiming(SystemClock.elapsedRealtime() - start, System.currentTimeMillis());
+        mSession.record(entry.check.id(), timed);
+        synchronized (mResults) {
+            mResults.add(timed);
+        }
+        Automation.finished(entry.check, timed);
     }
 
     /** A SKIP result when none of the check's permissions is granted; null otherwise. */
@@ -163,6 +200,10 @@ final class Runner implements Reporter {
             names.append(names.length() == 0 ? "" : ", ").append(name);
         }
         result.metric("denied", names.toString());
+        if (mAutomated) {
+            result.line("Automation asks for no permission; grant it first (adb shell pm grant org.idroid.devicechecker PERMISSION).");
+            return result.skip("Permission not granted: " + names);
+        }
         result.line("Allow it in Settings > Apps > DeviceChecker > Permissions, then run the check again.");
         return result.skip("Permission denied: " + names);
     }
@@ -205,6 +246,12 @@ final class Runner implements Reporter {
     @Override
     public PromptHandle show(Prompt prompt) {
         final PromptHandle handle = new PromptHandle(prompt, mPromptCallback);
+        if (mAutomated) {
+            // Nobody is there to answer: the prompt ends before it is shown.
+            mAutoAnswers++;
+            handle.complete(Answer.SKIP);
+            return handle;
+        }
         final Session.Entry entry = mCurrent;
         mSession.post(new Runnable() {
             @Override
@@ -217,6 +264,10 @@ final class Runner implements Reporter {
 
     @Override
     public Answer askInDialog(final CharSequence question) throws Exception {
+        if (mAutomated) {
+            mAutoAnswers++;
+            return Answer.SKIP;
+        }
         final CompletableFuture<Answer> answer = new CompletableFuture<>();
         final AlertDialog dialog = onScreen(new ScreenTask<AlertDialog>() {
             @Override
@@ -314,7 +365,7 @@ final class Runner implements Reporter {
                 missing.add(permission);
             }
         }
-        if (!missing.isEmpty()) {
+        if (!missing.isEmpty() && !mAutomated) {
             final CompletableFuture<ActivityResult> done = new CompletableFuture<>();
             onScreen(new ScreenTask<Void>() {
                 @Override

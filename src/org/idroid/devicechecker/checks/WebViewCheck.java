@@ -14,6 +14,7 @@ import android.webkit.WebViewClient;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -44,7 +45,7 @@ public final class WebViewCheck extends Check {
     private static final long BRIDGE_TIMEOUT_S = 20;
 
     public WebViewCheck() {
-        super("webview", Section.IOS, R.string.check_webview, R.string.check_webview_desc, true);
+        super("webview", Section.IOS, R.string.check_webview, R.string.check_webview_desc, Kind.MANUAL);
     }
 
     /** The object the page calls; JavaScript runs it on a WebView thread, not the main one. */

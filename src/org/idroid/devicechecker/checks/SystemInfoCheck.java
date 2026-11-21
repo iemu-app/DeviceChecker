@@ -23,6 +23,7 @@ import android.webkit.WebView;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -51,7 +52,7 @@ public final class SystemInfoCheck extends Check {
         "pm.dexopt.install", "persist.sys.timezone"};
 
     public SystemInfoCheck() {
-        super("system", Section.SYSTEM, R.string.check_system, R.string.check_system_desc, false);
+        super("system", Section.SYSTEM, R.string.check_system, R.string.check_system_desc, Kind.AUTOMATIC);
     }
 
     @Override

@@ -12,6 +12,7 @@ import android.os.SystemClock;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -32,7 +33,7 @@ public final class LocationCheck extends Check {
     private static final long TIMEOUT_S = 35;
 
     public LocationCheck() {
-        super("location", Section.AUDIO, R.string.check_location, R.string.check_location_desc, false);
+        super("location", Section.AUDIO, R.string.check_location, R.string.check_location_desc, Kind.AUTOMATIC);
     }
 
     @Override

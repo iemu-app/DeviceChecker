@@ -14,6 +14,7 @@ import android.view.View;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -33,7 +34,7 @@ public final class VibrationCheck extends Check {
     private static final String[] HAPTIC_NAMES = {"VIRTUAL_KEY", "LONG_PRESS", "CONFIRM", "REJECT"};
 
     public VibrationCheck() {
-        super("vibration", Section.AUDIO, R.string.check_vibration, R.string.check_vibration_desc, true);
+        super("vibration", Section.AUDIO, R.string.check_vibration, R.string.check_vibration_desc, Kind.MANUAL);
     }
 
     @Override

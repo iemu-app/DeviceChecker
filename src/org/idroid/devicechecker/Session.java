@@ -149,19 +149,29 @@ public final class Session {
     }
 
     public void runAll() {
-        start(mEntries);
+        start(mEntries, false);
     }
 
     public void run(Entry entry) {
-        start(Collections.singletonList(entry));
+        start(Collections.singletonList(entry), false);
     }
 
-    private void start(List<Entry> queue) {
+    /** An automated run from adb (Automation): the checks the spec names, optionally after clearing every result. */
+    public void automate(String spec, boolean clear) {
+        if (mRunner != null) {
+            android.util.Log.e(Automation.TAG, "ERROR a run is in progress; ignored run=" + spec);
+            return;
+        }
+        if (clear) clearResults();
+        start(Automation.resolve(mEntries, spec), true);
+    }
+
+    private void start(List<Entry> queue, boolean automated) {
         if (mRunner != null) return;
         mLongestPauseMs = 0;
         mHeartbeat = new Heartbeat();
         mHeartbeat.start();
-        mRunner = new Runner(this, queue);
+        mRunner = new Runner(this, queue, automated);
         mRunner.start();
         changed();
     }
@@ -177,6 +187,7 @@ public final class Session {
         mHeartbeat = null;
         endCheck();
         changed();
+        if (runner.automated()) Automation.done(mContext, mEntries, runner.results(), runner.wasCancelled());
     }
 
     /** Clears what the last check left on screen and every request still open. */

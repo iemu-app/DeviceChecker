@@ -18,6 +18,44 @@ It is an ordinary app: Java against the public SDK only, no AndroidX, no JNI,
 no third-party code. Each runtime permission is requested when the check that
 needs it starts, and a denied permission skips that check.
 
+## Automation
+
+For regression tests, adb starts a run and logcat reports it:
+
+```sh
+adb shell am start -n org.idroid.devicechecker/.MainActivity --es run auto [--ez clear true]
+adb logcat -s DeviceChecker
+```
+
+`run` is a comma list of check ids (run in that order), `auto` or `all`;
+`clear true` first resets every stored result. Prompts are answered Skip at
+once, so a check that needs a person ends as SKIP ("Needs a person: skipped by
+automation"), and permissions are never requested: a check whose permissions
+are all missing is skipped. Grant them beforehand if needed, for example
+`adb shell pm grant org.idroid.devicechecker android.permission.ACCESS_FINE_LOCATION`
+(and `ACCESS_COARSE_LOCATION`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`).
+
+`auto` runs the automatic checks, which need no person at all:
+`system`, `cpu`, `memory`, `storage`, `gpu`, `ui`, `decode_h264`, `decode_hevc`,
+`encode_h264`, `codecs`, `aac`, `clearkey`, `location`, `network`. `ui` needs
+DeviceChecker on screen; `location` needs a location permission; `network`
+answers its optional "Run again" with Done. A check's kind is `Kind` in its
+constructor. `all` also runs the interactive and manual checks up to their
+first prompt, so it may vibrate, post a notification or set the clipboard
+before they end as SKIP.
+
+Log lines (tag `DeviceChecker`), also written for runs started on screen:
+
+```text
+START <id>
+RESULT <id> <PASS|WARN|FAIL|SKIP|INFO> <duration_ms> <summary>
+DONE pass=N warn=N fail=N skip=N report=/storage/emulated/0/Download/DeviceChecker/report-….md
+```
+
+An exception in a check is logged with its stack trace (`ERROR <id> threw`).
+DONE comes only from adb runs, after the report is written as usual; it
+counts that run's checks, INFO as pass. A stopped run logs `STOPPED` first.
+
 ## Building
 
 In the platform build, `Android.bp` defines the module `DeviceChecker`
@@ -41,7 +79,8 @@ The code is Java 8 source so it can be compiled against `android.jar` alone.
 
 1. Write a subclass of `core.Check` in `src/org/idroid/devicechecker/checks/`:
    an id, a section, a title and a one-line description (string resources in
-   `res/values` and `res/values-b+zh+Hant`), and `run()`, which returns a
+   `res/values` and `res/values-b+zh+Hant`), its `Kind` (automatic,
+   interactive or manual), and `run()`, which returns a
    `core.Result` (status, summary, key metric, metrics, details). Everything in
    a result is English.
 2. Add it to the list in `Checks.all()`, next to the other checks of its

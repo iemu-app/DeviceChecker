@@ -15,19 +15,18 @@ public abstract class Check {
     private final Section mSection;
     private final int mTitle;
     private final int mDescription;
-    private final boolean mManual;
+    private final Kind mKind;
 
     /**
-     * @param id stable name in the report and in saved results
-     * @param manual whether the person has to judge the result (a question
-     *     with Yes and No), as opposed to only taking part in it
+     * @param id stable name in the report, in saved results and for automation
+     * @param kind how much of the check needs the person
      */
-    protected Check(String id, Section section, int title, int description, boolean manual) {
+    protected Check(String id, Section section, int title, int description, Kind kind) {
         mId = id;
         mSection = section;
         mTitle = title;
         mDescription = description;
-        mManual = manual;
+        mKind = kind;
     }
 
     public final String id() {
@@ -47,8 +46,13 @@ public abstract class Check {
         return mDescription;
     }
 
+    public final Kind kind() {
+        return mKind;
+    }
+
+    /** Whether the person judges the result. */
     public final boolean manual() {
-        return mManual;
+        return mKind == Kind.MANUAL;
     }
 
     /**

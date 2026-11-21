@@ -22,6 +22,7 @@ import android.widget.TextView;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -41,7 +42,7 @@ public final class KeyboardCheck extends Check {
     static final String PHRASE = "iDroid 測試 123";
 
     public KeyboardCheck() {
-        super("keyboard", Section.IOS, R.string.check_keyboard, R.string.check_keyboard_desc, false);
+        super("keyboard", Section.IOS, R.string.check_keyboard, R.string.check_keyboard_desc, Kind.INTERACTIVE);
     }
 
     @Override
@@ -105,7 +106,8 @@ public final class KeyboardCheck extends Check {
         String typed;
         try {
             prompt[0] = reporter.show(Prompt.action(context.getString(R.string.keyboard_prompt), R.string.answer_done).build());
-            reporter.onScreen(new ScreenTask<Void>() {
+            // An automated run has answered already: no keyboard for nobody.
+            if (prompt[0].answer() == null) reporter.onScreen(new ScreenTask<Void>() {
                 @Override
                 public Void run(Activity activity) {
                     field.requestFocus();

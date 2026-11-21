@@ -15,6 +15,7 @@ import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.ActivityResult;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -31,7 +32,7 @@ import java.io.InputStream;
  */
 public final class PhotoPickerCheck extends Check {
     public PhotoPickerCheck() {
-        super("photos_pick", Section.IOS, R.string.check_photos_pick, R.string.check_photos_pick_desc, false);
+        super("photos_pick", Section.IOS, R.string.check_photos_pick, R.string.check_photos_pick_desc, Kind.INTERACTIVE);
     }
 
     @Override

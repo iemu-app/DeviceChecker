@@ -10,6 +10,7 @@ import android.util.Range;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -22,7 +23,7 @@ import org.idroid.devicechecker.util.Media;
  */
 public final class CodecsCheck extends Check {
     public CodecsCheck() {
-        super("codecs", Section.GRAPHICS, R.string.check_codecs, R.string.check_codecs_desc, false);
+        super("codecs", Section.GRAPHICS, R.string.check_codecs, R.string.check_codecs_desc, Kind.AUTOMATIC);
     }
 
     @Override

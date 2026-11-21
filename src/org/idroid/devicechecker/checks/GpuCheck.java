@@ -10,6 +10,7 @@ import android.os.SystemClock;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -67,7 +68,7 @@ public final class GpuCheck extends Check {
             + "}\n";
 
     public GpuCheck() {
-        super("gpu", Section.GRAPHICS, R.string.check_gpu, R.string.check_gpu_desc, false);
+        super("gpu", Section.GRAPHICS, R.string.check_gpu, R.string.check_gpu_desc, Kind.AUTOMATIC);
     }
 
     @Override

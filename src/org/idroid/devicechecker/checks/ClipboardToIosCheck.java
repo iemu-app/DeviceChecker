@@ -10,6 +10,7 @@ import android.os.CancellationSignal;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -20,7 +21,7 @@ import org.idroid.devicechecker.util.Tokens;
 /** Android's clipboard reaches iOS: the person pastes a fresh token in an iOS app. */
 public final class ClipboardToIosCheck extends Check {
     public ClipboardToIosCheck() {
-        super("clipboard_to_ios", Section.IOS, R.string.check_clipboard_to_ios, R.string.check_clipboard_to_ios_desc, true);
+        super("clipboard_to_ios", Section.IOS, R.string.check_clipboard_to_ios, R.string.check_clipboard_to_ios_desc, Kind.MANUAL);
     }
 
     @Override

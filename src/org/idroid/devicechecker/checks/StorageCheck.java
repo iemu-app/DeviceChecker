@@ -9,6 +9,7 @@ import android.os.SystemClock;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -36,7 +37,7 @@ public final class StorageCheck extends Check {
     private static final long SMALL_FILES_MS = 3000;
 
     public StorageCheck() {
-        super("storage", Section.SYSTEM, R.string.check_storage, R.string.check_storage_desc, false);
+        super("storage", Section.SYSTEM, R.string.check_storage, R.string.check_storage_desc, Kind.AUTOMATIC);
     }
 
     @Override

@@ -3,9 +3,12 @@ package org.idroid.devicechecker.report;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
 
 import org.idroid.devicechecker.util.MediaFiles;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
@@ -21,12 +24,15 @@ public final class ReportFiles {
         public final Uri json;
         public final String markdownName;
         public final String jsonName;
+        /** The .md file's path on the device, such as /storage/emulated/0/Download/DeviceChecker/…, for adb. */
+        public final String markdownPath;
 
-        Saved(Uri markdown, Uri json, String markdownName, String jsonName) {
+        Saved(Uri markdown, Uri json, String markdownName, String jsonName, String markdownPath) {
             this.markdown = markdown;
             this.json = json;
             this.markdownName = markdownName;
             this.jsonName = jsonName;
+            this.markdownPath = markdownPath;
         }
     }
 
@@ -40,7 +46,19 @@ public final class ReportFiles {
                 "application/json", report.json.getBytes(StandardCharsets.UTF_8));
         String mdName = MediaFiles.displayName(context, md);
         String jsonName = MediaFiles.displayName(context, json);
-        return new Saved(md, json, mdName == null ? report.name + ".md" : mdName,
-                jsonName == null ? report.name + ".json" : jsonName);
+        mdName = mdName == null ? report.name + ".md" : mdName;
+        return new Saved(md, json, mdName, jsonName == null ? report.name + ".json" : jsonName, path(context, md, mdName));
+    }
+
+    /** The volume's directory joined with the relative path; relative alone when the volume is unknown. */
+    private static String path(Context context, Uri uri, String name) {
+        String relative = MediaFiles.DOWNLOAD_DIR + name;
+        try {
+            StorageVolume volume = context.getSystemService(StorageManager.class).getStorageVolume(uri);
+            File directory = volume.getDirectory();
+            return directory == null ? relative : new File(directory, relative).getPath();
+        } catch (RuntimeException e) {
+            return relative;
+        }
     }
 }

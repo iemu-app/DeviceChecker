@@ -17,6 +17,7 @@ import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.Session;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -35,7 +36,7 @@ public final class NotificationCheck extends Check {
     private static final long TAP_TIMEOUT_MS = 180_000;
 
     public NotificationCheck() {
-        super("notification", Section.IOS, R.string.check_notification, R.string.check_notification_desc, true);
+        super("notification", Section.IOS, R.string.check_notification, R.string.check_notification_desc, Kind.MANUAL);
     }
 
     @Override

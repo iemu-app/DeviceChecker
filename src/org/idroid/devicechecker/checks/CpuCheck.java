@@ -8,6 +8,7 @@ import android.os.SystemClock;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -29,7 +30,7 @@ public final class CpuCheck extends Check {
     private static final long JAVA_MS = 1000;
 
     public CpuCheck() {
-        super("cpu", Section.SYSTEM, R.string.check_cpu, R.string.check_cpu_desc, false);
+        super("cpu", Section.SYSTEM, R.string.check_cpu, R.string.check_cpu_desc, Kind.AUTOMATIC);
     }
 
     @Override

@@ -8,6 +8,7 @@ import android.os.CancellationSignal;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -21,7 +22,7 @@ import org.idroid.devicechecker.util.Tokens;
  */
 public final class ShareOutCheck extends Check {
     public ShareOutCheck() {
-        super("share_out", Section.IOS, R.string.check_share_out, R.string.check_share_out_desc, true);
+        super("share_out", Section.IOS, R.string.check_share_out, R.string.check_share_out_desc, Kind.MANUAL);
     }
 
     @Override

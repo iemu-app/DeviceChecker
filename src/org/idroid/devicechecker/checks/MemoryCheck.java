@@ -8,6 +8,7 @@ import android.os.SystemClock;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -22,7 +23,7 @@ import java.util.Arrays;
  */
 public final class MemoryCheck extends Check {
     public MemoryCheck() {
-        super("memory", Section.SYSTEM, R.string.check_memory, R.string.check_memory_desc, false);
+        super("memory", Section.SYSTEM, R.string.check_memory, R.string.check_memory_desc, Kind.AUTOMATIC);
     }
 
     @Override

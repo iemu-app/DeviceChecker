@@ -14,6 +14,7 @@ import android.widget.TextView;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
@@ -33,7 +34,7 @@ public final class WebViewRegionCheck extends Check {
             + "</style></head><body><div>7</div></body></html>";
 
     public WebViewRegionCheck() {
-        super("webview_region", Section.IOS, R.string.check_webview_region, R.string.check_webview_region_desc, true);
+        super("webview_region", Section.IOS, R.string.check_webview_region, R.string.check_webview_region_desc, Kind.MANUAL);
     }
 
     @Override

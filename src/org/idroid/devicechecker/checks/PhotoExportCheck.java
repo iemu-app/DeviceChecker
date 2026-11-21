@@ -15,6 +15,7 @@ import android.os.SystemClock;
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Answer;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Prompt;
 import org.idroid.devicechecker.core.PromptHandle;
 import org.idroid.devicechecker.core.Reporter;
@@ -33,7 +34,7 @@ import java.io.ByteArrayOutputStream;
  */
 public final class PhotoExportCheck extends Check {
     public PhotoExportCheck() {
-        super("photos_export", Section.IOS, R.string.check_photos_export, R.string.check_photos_export_desc, true);
+        super("photos_export", Section.IOS, R.string.check_photos_export, R.string.check_photos_export_desc, Kind.MANUAL);
     }
 
     @Override

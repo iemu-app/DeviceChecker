@@ -12,6 +12,7 @@ import android.util.Base64;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -39,7 +40,7 @@ public final class ClearKeyCheck extends Check {
     private static final int[] CENTER = {81, 90, 240};
 
     public ClearKeyCheck() {
-        super("clearkey", Section.GRAPHICS, R.string.check_clearkey, R.string.check_clearkey_desc, false);
+        super("clearkey", Section.GRAPHICS, R.string.check_clearkey, R.string.check_clearkey_desc, Kind.AUTOMATIC);
     }
 
     @Override

@@ -11,6 +11,7 @@ import android.os.CancellationSignal;
 
 import org.idroid.devicechecker.R;
 import org.idroid.devicechecker.core.Check;
+import org.idroid.devicechecker.core.Kind;
 import org.idroid.devicechecker.core.Reporter;
 import org.idroid.devicechecker.core.Result;
 import org.idroid.devicechecker.core.Section;
@@ -37,7 +38,7 @@ abstract class VideoDecodeCheck extends Check {
     private final String mAsset;
 
     VideoDecodeCheck(String id, int title, int description, String mime, String asset) {
-        super(id, Section.GRAPHICS, title, description, false);
+        super(id, Section.GRAPHICS, title, description, Kind.AUTOMATIC);
         mMime = mime;
         mAsset = asset;
     }
