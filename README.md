@@ -1,0 +1,89 @@
+# DeviceChecker
+
+A factory-test style Android app for iDroid: Android 17 (LineageOS 24) running
+as a guest inside the iOS app iDroid Emu. It checks what only a real iPhone or
+iPad can show (camera, sensors, haptics, the GPU, hardware video, location,
+everything iDroid hands to iOS) and ends in a report for the developer.
+
+The person runs every check in order (**Run all**) or taps one to run it alone.
+Checks that need the person show a prompt at the bottom of the screen (Yes, No,
+Skip, or an action such as Start or Done). Back or **Stop** ends a running
+check. Every result is kept across launches. **Report** writes Markdown and JSON
+with the same data to `Download/DeviceChecker/report-YYYYMMDD-HHMMSS.{md,json}`
+(visible in the iOS Files app under iDroid Emu → Download) and can share it,
+copy it, or open a new issue. The screen is English or Traditional Chinese;
+the report is always English.
+
+It is an ordinary app: Java against the public SDK only, no AndroidX, no JNI,
+no third-party code. Each runtime permission is requested when the check that
+needs it starts, and a denied permission skips that check.
+
+## Building
+
+In the platform build, `Android.bp` defines the module `DeviceChecker`
+(product partition, not privileged, default certificate). The iDroid lineage
+build copies this repository in and preloads the module when the build
+configuration selects `PRELOAD_DEVICECHECKER`.
+
+Outside Soong, `build-standalone.sh` builds the same APK from an Android source
+tree's prebuilts and signs it with the tree's AOSP test key:
+
+```sh
+./build-standalone.sh ANDROID_ROOT OUTPUT_DIR    # writes OUTPUT_DIR/DeviceChecker.apk
+```
+
+It needs the tree's `prebuilts/sdk`, `prebuilts/jdk/jdk21`, `prebuilts/r8` and
+`build/make/target/product/security`, writes nothing outside `OUTPUT_DIR`, and
+targets the newest numbered SDK in `prebuilts/sdk` unless `TARGET_SDK` is set.
+The code is Java 8 source so it can be compiled against `android.jar` alone.
+
+## Adding a check
+
+1. Write a subclass of `core.Check` in `src/org/idroid/devicechecker/checks/`:
+   an id, a section, a title and a one-line description (string resources in
+   `res/values` and `res/values-b+zh+Hant`), and `run()`, which returns a
+   `core.Result` (status, summary, key metric, metrics, details). Everything in
+   a result is English.
+2. Add it to the list in `Checks.all()`, next to the other checks of its
+   section.
+
+`run()` runs on a worker thread. The `Reporter` it gets asks the person
+(`ask`, `show`), shows a view over the list (`showStage`), runs code with the
+activity (`onScreen`), requests permissions and starts activities. Blocking
+calls throw `InterruptedException` when the person stops the run.
+
+## Video samples
+
+`assets/h264.mp4` and `assets/hevc.mp4` are 1280x720, 30 fps, 3 s: a flat
+background (`#2D5FA0`) with a box (`#F2C14E`) moving along the top, so every
+frame's center is the background, which decodes to Y=92 U=162 V=103. They were
+made with ffmpeg 8.1:
+
+```sh
+SRC='color=c=0x2D5FA0:s=1280x720:r=30:d=3[bg];color=c=0xF2C14E:s=200x120:r=30:d=3[box];[bg][box]overlay=x=40+t*320:y=40:shortest=1,format=yuv420p'
+ffmpeg -filter_complex "$SRC" -c:v libx264 -profile:v high -preset slow -crf 20 -g 30 -bf 2 \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -movflags +faststart -an h264.mp4
+ffmpeg -filter_complex "$SRC" -c:v libx265 -profile:v main -tag:v hvc1 -preset slow -crf 22 \
+  -x265-params "keyint=30:log-level=error" \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -movflags +faststart -an hevc.mp4
+```
+
+`assets/ck.mp4` is 60 frames of H.264 encrypted with CENC for ClearKey; its
+key ID and key are in `ClearKeyCheck`, and its first frame's center is
+Y=81 U=90 V=240.
+
+## Not covered
+
+- Picture in Picture: not implemented in iDroid yet.
+- Background audio and Now Playing: not implemented; iOS suspends the guest
+  while iDroid Emu is in the background (the background check reports how long).
+- Camera2: the image has no camera HAL, so the camera checks use the capture
+  intents; Camera2 is only listed.
+- Vulkan beyond its feature flags: a Vulkan check would need JNI.
+- OAuth sign-in through `ASWebAuthenticationSession`, push notifications,
+  printing, text to speech, speech recognition, biometrics, VPN, Bluetooth,
+  telephony and NFC: not part of the product, or not testable by an ordinary
+  app without a server.
+- Boot time from tapping Start to the home screen: only the host sees it; the
+  report has the boot properties an app can read.
+- Widevine: excluded from iDroid.

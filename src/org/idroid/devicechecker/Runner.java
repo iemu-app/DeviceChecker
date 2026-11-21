@@ -1,0 +1,399 @@
+// SPDX-License-Identifier: Apache-2.0
+package org.idroid.devicechecker;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.CancellationSignal;
+import android.os.OperationCanceledException;
+import android.os.SystemClock;
+import android.view.View;
+
+import org.idroid.devicechecker.core.ActivityResult;
+import org.idroid.devicechecker.core.Answer;
+import org.idroid.devicechecker.core.Prompt;
+import org.idroid.devicechecker.core.PromptHandle;
+import org.idroid.devicechecker.core.Reporter;
+import org.idroid.devicechecker.core.Result;
+import org.idroid.devicechecker.core.ScreenTask;
+import org.idroid.devicechecker.core.Status;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+
+/**
+ * Runs checks one after another on its own thread and is their Reporter.
+ * Stopping cancels the current check's signal and interrupts the thread, so a
+ * check waiting on the person or the system stops at once.
+ */
+final class Runner implements Reporter {
+    private final Session mSession;
+    private final List<Session.Entry> mQueue;
+    private final Thread mThread;
+    private volatile boolean mCancelled;
+    private volatile CancellationSignal mSignal;
+    private volatile Session.Entry mCurrent;
+    private volatile int mIndex;
+
+    private final PromptHandle.Callback mPromptCallback = new PromptHandle.Callback() {
+        @Override
+        public void changed(final PromptHandle handle) {
+            mSession.post(new Runnable() {
+                @Override
+                public void run() {
+                    mSession.promptChanged(handle);
+                }
+            });
+        }
+
+        @Override
+        public void done(final PromptHandle handle) {
+            mSession.post(new Runnable() {
+                @Override
+                public void run() {
+                    mSession.promptDone(handle);
+                }
+            });
+        }
+    };
+
+    Runner(Session session, List<Session.Entry> queue) {
+        mSession = session;
+        mQueue = new ArrayList<>(queue);
+        mThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                loop();
+            }
+        }, "DeviceChecker run");
+    }
+
+    void start() {
+        mThread.start();
+    }
+
+    void cancel() {
+        mCancelled = true;
+        CancellationSignal signal = mSignal;
+        if (signal != null) signal.cancel();
+        mThread.interrupt();
+    }
+
+    Session.Entry current() {
+        return mCurrent;
+    }
+
+    int index() {
+        return mIndex;
+    }
+
+    int size() {
+        return mQueue.size();
+    }
+
+    private void loop() {
+        try {
+            for (int i = 0; i < mQueue.size() && !mCancelled; i++) {
+                mIndex = i;
+                runOne(mQueue.get(i));
+            }
+        } finally {
+            mCurrent = null;
+            mSession.post(new Runnable() {
+                @Override
+                public void run() {
+                    mSession.runFinished(Runner.this);
+                }
+            });
+        }
+    }
+
+    private void runOne(final Session.Entry entry) {
+        CancellationSignal signal = new CancellationSignal();
+        mSignal = signal;
+        if (mCancelled) signal.cancel();
+        mCurrent = entry;
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                entry.progress = null;
+                mSession.setStatus(entry, Status.RUNNING);
+            }
+        });
+        long start = SystemClock.elapsedRealtime();
+        Result result;
+        try {
+            // A stale interrupt from the last check goes; a Stop just now still counts.
+            Thread.interrupted();
+            if (mCancelled) throw new InterruptedException();
+            result = permissionsDenied(entry.check.permissions());
+            if (result == null) result = entry.check.run(mSession.context(), this, signal);
+            if (result == null) result = Result.builder().fail("The check returned no result");
+        } catch (InterruptedException | OperationCanceledException | CancellationException e) {
+            result = cancelled();
+        } catch (Throwable t) {
+            result = mCancelled ? cancelled() : crashed(t);
+        }
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                mSession.endCheck();
+            }
+        });
+        Thread.interrupted();
+        mSession.record(entry.check.id(), result.withTiming(SystemClock.elapsedRealtime() - start, System.currentTimeMillis()));
+    }
+
+    /** A SKIP result when none of the check's permissions is granted; null otherwise. */
+    private Result permissionsDenied(String[] permissions) throws Exception {
+        if (permissions.length == 0) return null;
+        List<String> denied = request(permissions);
+        if (denied.size() < permissions.length) return null;
+        Result.Builder result = Result.builder();
+        StringBuilder names = new StringBuilder();
+        for (String permission : denied) {
+            String name = permission.substring(permission.lastIndexOf('.') + 1);
+            names.append(names.length() == 0 ? "" : ", ").append(name);
+        }
+        result.metric("denied", names.toString());
+        result.line("Allow it in Settings > Apps > DeviceChecker > Permissions, then run the check again.");
+        return result.skip("Permission denied: " + names);
+    }
+
+    private Result cancelled() {
+        return Result.builder().skip("Cancelled");
+    }
+
+    private static Result crashed(Throwable t) {
+        StringWriter trace = new StringWriter();
+        t.printStackTrace(new PrintWriter(trace));
+        return Result.builder().line(trace.toString().trim())
+                .fail("Error: " + t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage()));
+    }
+
+    // Reporter.
+
+    @Override
+    public void progress(final CharSequence text) {
+        final Session.Entry entry = mCurrent;
+        if (entry == null) return;
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                mSession.setProgress(entry, text);
+            }
+        });
+    }
+
+    @Override
+    public Answer ask(Prompt prompt) throws InterruptedException {
+        PromptHandle handle = show(prompt);
+        try {
+            return handle.await();
+        } finally {
+            handle.complete(Answer.SKIP);
+        }
+    }
+
+    @Override
+    public PromptHandle show(Prompt prompt) {
+        final PromptHandle handle = new PromptHandle(prompt, mPromptCallback);
+        final Session.Entry entry = mCurrent;
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                mSession.showPrompt(handle, entry);
+            }
+        });
+        return handle;
+    }
+
+    @Override
+    public Answer askInDialog(final CharSequence question) throws Exception {
+        final CompletableFuture<Answer> answer = new CompletableFuture<>();
+        final AlertDialog dialog = onScreen(new ScreenTask<AlertDialog>() {
+            @Override
+            public AlertDialog run(Activity activity) {
+                DialogInterface.OnClickListener listener = new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        answer.complete(which == DialogInterface.BUTTON_POSITIVE ? Answer.YES
+                                : which == DialogInterface.BUTTON_NEGATIVE ? Answer.NO : Answer.SKIP);
+                    }
+                };
+                return new AlertDialog.Builder(activity).setMessage(question).setCancelable(false)
+                        .setPositiveButton(R.string.answer_yes, listener)
+                        .setNegativeButton(R.string.answer_no, listener)
+                        .setNeutralButton(R.string.answer_skip, listener)
+                        .show();
+            }
+        });
+        try {
+            return get(answer);
+        } finally {
+            mSession.post(new Runnable() {
+                @Override
+                public void run() {
+                    dialog.dismiss();
+                }
+            });
+        }
+    }
+
+    @Override
+    public <T> T onScreen(final ScreenTask<T> task) throws Exception {
+        final CompletableFuture<T> result = new CompletableFuture<>();
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                Activity activity = mSession.activity();
+                if (activity == null) {
+                    result.completeExceptionally(new IllegalStateException("DeviceChecker's screen is not open"));
+                    return;
+                }
+                try {
+                    result.complete(task.run(activity));
+                } catch (Throwable t) {
+                    result.completeExceptionally(t);
+                }
+            }
+        });
+        return get(result);
+    }
+
+    @Override
+    public void post(final ScreenTask<?> task) {
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                Activity activity = mSession.activity();
+                if (activity == null) return;
+                try {
+                    task.run(activity);
+                } catch (Exception ignored) {
+                    // Clean-up that fails leaves nothing worse behind.
+                }
+            }
+        });
+    }
+
+    @Override
+    public <V extends View> V showStage(final ScreenTask<V> factory) throws Exception {
+        return onScreen(new ScreenTask<V>() {
+            @Override
+            public V run(Activity activity) throws Exception {
+                V view = factory.run(activity);
+                mSession.showStage(view);
+                return view;
+            }
+        });
+    }
+
+    @Override
+    public void hideStage() {
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                mSession.hideStage();
+            }
+        });
+    }
+
+    @Override
+    public List<String> request(String... permissions) throws Exception {
+        final List<String> missing = new ArrayList<>();
+        for (String permission : permissions) {
+            if (mSession.context().checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(permission);
+            }
+        }
+        if (!missing.isEmpty()) {
+            final CompletableFuture<ActivityResult> done = new CompletableFuture<>();
+            onScreen(new ScreenTask<Void>() {
+                @Override
+                public Void run(Activity activity) {
+                    int code = mSession.register(done);
+                    activity.requestPermissions(missing.toArray(new String[0]), code);
+                    return null;
+                }
+            });
+            get(done);
+        }
+        List<String> denied = new ArrayList<>();
+        for (String permission : permissions) {
+            if (mSession.context().checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                denied.add(permission);
+            }
+        }
+        return denied;
+    }
+
+    @Override
+    public ActivityResult startForResult(final Intent intent) throws Exception {
+        final CompletableFuture<ActivityResult> done = new CompletableFuture<>();
+        onScreen(new ScreenTask<Void>() {
+            @Override
+            public Void run(Activity activity) {
+                int code = mSession.register(done);
+                try {
+                    activity.startActivityForResult(intent, code);
+                } catch (RuntimeException e) {
+                    mSession.unregister(code);
+                    throw e;
+                }
+                return null;
+            }
+        });
+        return get(done);
+    }
+
+    @Override
+    public void startActivity(final Intent intent) throws Exception {
+        onScreen(new ScreenTask<Void>() {
+            @Override
+            public Void run(Activity activity) {
+                activity.startActivity(intent);
+                return null;
+            }
+        });
+    }
+
+    @Override
+    public void sleep(long ms) throws InterruptedException {
+        CancellationSignal signal = mSignal;
+        if (mCancelled || (signal != null && signal.isCanceled())) throw new InterruptedException();
+        Thread.sleep(ms);
+    }
+
+    @Override
+    public long returns() {
+        return mSession.returns();
+    }
+
+    @Override
+    public long longestPauseMs() {
+        return mSession.longestPauseMs();
+    }
+
+    /** Waits for a future, interruptibly, and rethrows what it failed with. */
+    private static <T> T get(CompletableFuture<T> future) throws Exception {
+        try {
+            return future.get();
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof Exception) throw (Exception) cause;
+            if (cause instanceof Error) throw (Error) cause;
+            throw e;
+        } catch (InterruptedException e) {
+            future.cancel(false);
+            throw e;
+        }
+    }
+}

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The screen's words. The report is always English and reads the check
+     titles and descriptions from this file. -->
+<resources>
+    <string name="app_name">DeviceChecker</string>
+
+    <!-- Main screen -->
+    <string name="run_all">Run all</string>
+    <string name="stop">Stop</string>
+    <string name="report">Report</string>
+    <string name="clear">Clear</string>
+    <string name="clear_confirm">Clear every result, including the network runs and shares kept so far?</string>
+    <string name="banner_idle">Tap a check to run it alone, or Run all. Long-press a check for its details. Back or Stop ends a running check.</string>
+    <string name="banner_counts">%1$d passed · %2$d warnings · %3$d failed · %4$d skipped · %5$d not run</string>
+    <string name="banner_running">Running %1$d of %2$d: %3$s</string>
+    <string name="busy">A check is running. Stop it first.</string>
+    <string name="details_none">Not run yet.</string>
+
+    <string name="section_system">System &amp; performance</string>
+    <string name="section_graphics">Graphics &amp; media</string>
+    <string name="section_audio">Audio &amp; sensors</string>
+    <string name="section_ios">iOS integration</string>
+    <string name="section_network">Network &amp; background</string>
+
+    <string name="status_not_run">not run</string>
+    <string name="status_running">running</string>
+    <string name="status_waiting">needs answer</string>
+    <string name="status_pass">PASS</string>
+    <string name="status_warn">WARN</string>
+    <string name="status_fail">FAIL</string>
+    <string name="status_skip">SKIP</string>
+    <string name="status_info">INFO</string>
+
+    <string name="answer_yes">Yes</string>
+    <string name="answer_no">No</string>
+    <string name="answer_skip">Skip</string>
+    <string name="answer_again">Again</string>
+    <string name="answer_start">Start</string>
+    <string name="answer_done">Done</string>
+    <string name="answer_back">I’m back</string>
+    <string name="answer_run_again">Run again</string>
+    <string name="answer_no_change">Nothing changes</string>
+    <string name="answer_no_rotation">It won’t rotate</string>
+
+    <string name="value_yes">yes</string>
+    <string name="value_no">no</string>
+    <string name="value_on">on</string>
+    <string name="value_off">off</string>
+    <string name="value_hidden">hidden</string>
+    <string name="value_unknown">unknown</string>
+    <string name="present">present</string>
+    <string name="gone">gone</string>
+
+    <!-- Report screen -->
+    <string name="report_title">Report</string>
+    <string name="report_saving">Saving the report…</string>
+    <string name="report_saved">Saved as %1$s and %2$s in Download/DeviceChecker. In the iOS Files app: iDroid Emu → Download → DeviceChecker.</string>
+    <string name="report_not_saved">The report could not be saved (%1$s). Share and Copy still work.</string>
+    <string name="share">Share</string>
+    <string name="copy">Copy</string>
+    <string name="issue">Issue</string>
+    <string name="copied">Report copied</string>
+    <string name="share_chooser">Share the report</string>
+    <string name="issue_copied">The full report is on the clipboard: paste it into the issue.</string>
+    <string name="no_browser">No app can open the issue page.</string>
+
+    <!-- Share receiver -->
+    <string name="share_received_title">Received by DeviceChecker</string>
+    <string name="share_receiving">Reading what was shared…</string>
+    <string name="share_received">Recorded for the share check:</string>
+    <string name="share_received_none">Nothing readable was shared.</string>
+    <string name="share_received_file">File %1$s (%2$s, %3$s)\nSHA-256 %4$s</string>
+    <string name="share_received_text">Text: %1$d characters</string>
+    <string name="share_open_app">Back to DeviceChecker</string>
+
+    <!-- Notification -->
+    <string name="notification_channel">Checks</string>
+    <string name="notification_title">DeviceChecker</string>
+    <string name="notification_text">Notification test %1$s. Tap me.</string>
+
+    <!-- Checks: titles and one-line descriptions -->
+    <string name="check_system">System info</string>
+    <string name="check_system_desc">Build, CPU, memory, display, iDroid build, graphics, boot and Play services</string>
+    <string name="check_cpu">CPU</string>
+    <string name="check_cpu_desc">SHA-256 and an integer loop on one core and on all cores</string>
+    <string name="check_memory">Memory bandwidth</string>
+    <string name="check_memory_desc">Copy and fill speed of large memory buffers</string>
+    <string name="check_storage">Storage</string>
+    <string name="check_storage_desc">64 MiB write and read in /data and /sdcard, small files, the app’s own folders</string>
+    <string name="check_gpu">GPU (OpenGL ES)</string>
+    <string name="check_gpu_desc">Draws a known pattern and reads it back, then a 1080p fill-rate benchmark</string>
+    <string name="check_ui">UI rendering</string>
+    <string name="check_ui_desc">Animation and scrolling for 3 s: frame times and janky frames</string>
+    <string name="check_rotation">Display rotation</string>
+    <string name="check_rotation_desc">Turn the device; Android must follow</string>
+    <string name="check_decode_h264">H.264 decode</string>
+    <string name="check_decode_h264_desc">Decodes a 720p H.264 sample and checks its frames and colours</string>
+    <string name="check_decode_hevc">HEVC decode</string>
+    <string name="check_decode_hevc_desc">Decodes a 720p HEVC sample and checks its frames and colours</string>
+    <string name="check_encode_h264">H.264 encode</string>
+    <string name="check_encode_h264_desc">Encodes 60 frames, then decodes them back</string>
+    <string name="check_codecs">Codecs</string>
+    <string name="check_codecs_desc">Every audio and video codec Android offers</string>
+    <string name="check_aac">AAC</string>
+    <string name="check_aac_desc">Encodes a tone to AAC and decodes it back (raw and ADTS)</string>
+    <string name="check_clearkey">ClearKey DRM</string>
+    <string name="check_clearkey_desc">Decrypts and decodes an encrypted H.264 video</string>
+    <string name="check_speaker">Speaker</string>
+    <string name="check_speaker_desc">Plays a short tone; you say whether you heard it</string>
+    <string name="check_microphone">Microphone</string>
+    <string name="check_microphone_desc">Records 3 s while you speak and measures the level</string>
+    <string name="check_vibration">Vibration and haptics</string>
+    <string name="check_vibration_desc">A vibration pattern and four haptic taps; you say whether you felt them</string>
+    <string name="check_sensors">Motion sensors at rest</string>
+    <string name="check_sensors_desc">Accelerometer and gyroscope rates, and gravity with the device lying still</string>
+    <string name="check_motion">Motion sensors moving</string>
+    <string name="check_motion_desc">Tilt and turn the device while the readings follow</string>
+    <string name="check_location">Location</string>
+    <string name="check_location_desc">A fresh fix from the gps and network providers</string>
+    <string name="check_camera">Camera photo</string>
+    <string name="check_camera_desc">Takes a photo with the iOS camera through the capture intent</string>
+    <string name="check_camera_video">Camera video</string>
+    <string name="check_camera_video_desc">Records a video with the iOS camera through the capture intent</string>
+    <string name="check_photos_pick">Photo picker</string>
+    <string name="check_photos_pick_desc">Picks a photo from the iOS library in Android’s photo picker</string>
+    <string name="check_photos_export">Photos export</string>
+    <string name="check_photos_export_desc">A picture saved on Android moves into iOS Photos</string>
+    <string name="check_files">Files app</string>
+    <string name="check_files_desc">A file saved in Download shows up in the iOS Files app</string>
+    <string name="check_media_scan">Files app changes</string>
+    <string name="check_media_scan_desc">A file deleted in the iOS Files app leaves Android’s media index</string>
+    <string name="check_preview">Quick Look</string>
+    <string name="check_preview_desc">A PDF and a picture open in iOS Quick Look; markup is saved back</string>
+    <string name="check_clipboard_to_ios">Clipboard to iOS</string>
+    <string name="check_clipboard_to_ios_desc">Text copied on Android pastes in an iOS app</string>
+    <string name="check_clipboard_from_ios">Clipboard from iOS</string>
+    <string name="check_clipboard_from_ios_desc">Text copied in an iOS app reaches Android</string>
+    <string name="check_keyboard">Keyboard</string>
+    <string name="check_keyboard_desc">Type a phrase with the iOS keyboard, Chinese included</string>
+    <string name="check_appearance">Appearance and language</string>
+    <string name="check_appearance_desc">Dark mode, languages, text size, clock and time zone follow iOS</string>
+    <string name="check_open_link">Open links</string>
+    <string name="check_open_link_desc">A web link opens in Safari</string>
+    <string name="check_share_out">Share to iOS</string>
+    <string name="check_share_out_desc">Android’s share sheet opens the iOS share sheet</string>
+    <string name="check_share_in">Share into Android</string>
+    <string name="check_share_in_desc">Share a photo and a text from iOS to DeviceChecker</string>
+    <string name="check_notification">Notifications</string>
+    <string name="check_notification_desc">A notification appears on iOS, and tapping it comes back</string>
+    <string name="check_webview">WebView</string>
+    <string name="check_webview_desc">A web page with a JavaScript bridge to the app</string>
+    <string name="check_webview_region">WebView region</string>
+    <string name="check_webview_region_desc">The web page scrolls with the list, takes its touches and stays under dialogs</string>
+    <string name="check_network">Network</string>
+    <string name="check_network_desc">Network type, metered state, DNS and HTTPS; run it again after switching networks</string>
+    <string name="check_background">Background survival</string>
+    <string name="check_background_desc">Leave for another iOS app for 5 minutes; the guest and the app must survive</string>
+
+    <!-- Checks: progress, prompts and questions -->
+    <string name="cpu_progress_one">Hashing on one core…</string>
+    <string name="cpu_progress_all">Hashing on all %1$d cores…</string>
+    <string name="cpu_progress_java">Integer loop…</string>
+    <string name="memory_progress">Copying memory…</string>
+    <string name="storage_progress_large">%1$s: writing and reading 64 MiB…</string>
+    <string name="storage_progress_small">%1$s: small files…</string>
+    <string name="gpu_progress_pattern">Drawing the test pattern…</string>
+    <string name="gpu_progress_bench">Fill-rate benchmark…</string>
+    <string name="ui_progress">Animating and scrolling for 3 s…</string>
+    <string name="rotation_prompt">Turn the device to landscape, or back to portrait. If it does not turn, switch off Portrait Orientation Lock in iOS’s Control Center.</string>
+    <string name="decode_progress">Decoding %1$s…</string>
+    <string name="encode_progress">Encoding %1$d frames…</string>
+    <string name="encode_verify_progress">Decoding the result…</string>
+    <string name="aac_progress">Encoding and decoding AAC…</string>
+    <string name="clearkey_progress">Decrypting and decoding…</string>
+    <string name="speaker_playing">Playing a 1 s tone…</string>
+    <string name="speaker_question">Did you hear a short tone?</string>
+    <string name="speaker_volume_zero">Media volume is at zero: turn it up and tap Again.</string>
+    <string name="mic_prompt">Tap Start, then speak or clap for 3 seconds. The Microphone switch in iDroid Emu must be on.</string>
+    <string name="mic_recording">Recording: speak now.</string>
+    <string name="mic_live">%1$d s left · level %2$s dBFS</string>
+    <string name="vibration_playing">Vibrating…</string>
+    <string name="vibration_pattern_question">Did you feel a long vibration followed by a short click?</string>
+    <string name="vibration_haptics_question">Did you feel four short haptic taps?</string>
+    <string name="sensors_prompt">Lay the device on a table and keep it still, then tap Start. The Gyroscope switch in iDroid Emu must be on.</string>
+    <string name="sensors_progress">Reading the sensors for 2 s…</string>
+    <string name="motion_prompt">Tilt the device and turn it in your hand. The Gyroscope switch in iDroid Emu must be on.</string>
+    <string name="motion_live">Tilt %1$s° · rotation %2$s rad/s\naccel %3$s\ngyro %4$s</string>
+    <string name="location_progress">Waiting for a location fix (up to 30 s). iOS may ask whether iDroid Emu may use your location.</string>
+    <string name="camera_prompt">The iOS camera opens. Take a photo of anything and tap Use Photo.</string>
+    <string name="camera_video_prompt">The iOS camera opens for video. Record a few seconds and tap Use Video.</string>
+    <string name="photos_pick_prompt">The photo picker opens with your iOS photo library. Pick any photo.</string>
+    <string name="photos_export_prompt">DeviceChecker saved a picture marked %1$s in Android’s Pictures folder. Within about 20 seconds iDroid Emu moves it into iOS Photos (iOS may ask to allow adding photos). Open Photos: is it there?</string>
+    <string name="photos_export_waiting">Still in Android’s Pictures folder (%1$d s)</string>
+    <string name="photos_export_moved">Moved out of Android after %1$d s: iDroid Emu took it</string>
+    <string name="files_prompt">DeviceChecker saved %1$s. In the iOS Files app open iDroid Emu → Download → DeviceChecker. Is the file there?</string>
+    <string name="media_scan_prompt">DeviceChecker saved %1$s. Delete it in the iOS Files app (iDroid Emu → Download → DeviceChecker), then come back here and tap Done.</string>
+    <string name="media_scan_live">File: %1$s · Android’s media index: %2$s</string>
+    <string name="preview_pdf_prompt">A PDF opens in iOS Quick Look. Look at it, then tap Done in Quick Look.</string>
+    <string name="preview_pdf_question">Did the PDF open in iOS Quick Look?</string>
+    <string name="preview_png_prompt">A picture opens in Quick Look. Tap the markup (pen) button, draw a few lines, then tap Done.</string>
+    <string name="preview_png_wait">Waiting for the marked-up picture. Once you are back from Quick Look, tap Done.</string>
+    <string name="preview_png_opened_question">The picture did not change. Did it open in Quick Look?</string>
+    <string name="preview_png_drew_question">Did you draw on it and tap Done?</string>
+    <string name="clip_out_question">DeviceChecker copied %1$s. Paste it in an iOS app (for example Notes), then come back. Did it paste exactly that?</string>
+    <string name="clip_in_prompt">Copy some text in another iOS app (for example Notes), then come back here. If iOS asks whether iDroid Emu may paste, allow it.</string>
+    <string name="clip_in_reading">Reading the clipboard…</string>
+    <string name="keyboard_phrase_label">Type this:</string>
+    <string name="keyboard_prompt">Tap the field and type the phrase above with the iOS keyboard, then tap Done.</string>
+    <string name="keyboard_live">Keyboard: %1$s · field above it: %2$s\nTyped: %3$s</string>
+    <string name="appearance_question">Do these match your iOS settings?</string>
+    <string name="appearance_values">Dark mode: %1$s\nLanguages: %2$s\nText size: %3$s\n24-Hour Time: %4$s\nTime zone: %5$s\nTime now: %6$s</string>
+    <string name="open_link_prompt">Safari opens example.org. Close it and come back.</string>
+    <string name="open_link_question">Did Safari open example.org?</string>
+    <string name="share_out_prompt">The iOS share sheet opens with a short text. Look at it, then close it.</string>
+    <string name="share_out_chooser">Share a test text</string>
+    <string name="share_out_question">Did the iOS share sheet appear with the text “%1$s”?</string>
+    <string name="share_in_prompt">In iOS Photos, share a photo → Android → %1$s. Then share some text from Notes the same way. Come back here when done.</string>
+    <string name="share_in_live">Photo or file received: %1$s · text received: %2$s</string>
+    <string name="notification_question">DeviceChecker sent a notification (test %1$s). Did it appear on the iOS screen or in Notification Center?</string>
+    <string name="notification_tap_prompt">Now tap that notification in iOS (swipe down from the top of the screen for Notification Center).</string>
+    <string name="webview_progress">Loading the page…</string>
+    <string name="webview_question">Do you see a blue box that says “Hello from WebView ✓”?</string>
+    <string name="region_scroll_question">Scroll the list up and down. Does the green page move exactly with the text lines, without lag, gaps or flicker?</string>
+    <string name="region_touch_question">Now start a swipe on the green page itself. Does the list stay where it is?</string>
+    <string name="region_dialog_question">Does this dialog, and the dimmed background around it, cover the green page?</string>
+    <string name="network_progress">Measuring the network…</string>
+    <string name="network_again_prompt">Optional: switch the iPhone between Wi-Fi and cellular, or turn Low Data Mode on or off, then tap Run again. Every run is kept in the report.</string>
+    <string name="network_live">Now: %1$s · metered: %2$s</string>
+    <string name="background_prompt">Switch to another iOS app and stay there for at least 5 minutes. Then come back to iDroid Emu and tap I’m back.</string>
+    <string name="background_too_soon">Only %1$s so far. Stay away for at least 5 minutes.</string>
+</resources>

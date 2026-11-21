@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The new-issue page of the project's tracker, for the report's Issue
+         button, which opens it with ?title=…&body=… (for GitHub:
+         https://github.com/OWNER/REPO/issues/new). Empty hides the button.
+         Set it here, or override it with a resource overlay in the build. -->
+    <string name="issue_url" translatable="false"></string>
+</resources>

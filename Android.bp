@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// DeviceChecker: the checks a person runs on a real iPhone or iPad, one after
+// another or one at a time, ending in a report for the developer. It is an
+// ordinary application on the product partition, built against the public SDK
+// only, so it sees the image the way any installed app does.
+android_app {
+    name: "DeviceChecker",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "30",
+    product_specific: true,
+    // The video samples are opened as file descriptors into the APK, which
+    // needs them stored uncompressed.
+    aaptflags: ["-0 .mp4"],
+    // JavaScript calls the WebView check's bridge by its method names, and the
+    // app is small: shrinking it would only add keep rules.
+    optimize: {
+        enabled: false,
+    },
+}

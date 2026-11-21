@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <dimen name="side">16dp</dimen>
+    <dimen name="gap">8dp</dimen>
+    <dimen name="prompt_image_height">120dp</dimen>
+</resources>
