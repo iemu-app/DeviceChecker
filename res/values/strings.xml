@@ -95,6 +95,10 @@
     <string name="check_video_playback">Video playback</string>
     <string name="check_video_playback_desc">H.264 to a SurfaceView for 6 s, as players show video: frames shown and frame rate</string>
     <string name="video_playback_progress">Playing the H.264 sample…</string>
+    <string name="check_video_layer">Video shown by iOS</string>
+    <string name="check_video_layer_desc">The H.264 sample on a SurfaceView, upright and then turned: iOS shows the video itself, under Android\'s frame</string>
+    <string name="video_layer_upright">A blue picture fills the box above, with a yellow box moving along its top from left to right. Is that what you see, smooth and not mirrored?</string>
+    <string name="video_layer_turned">The same video turned a quarter turn clockwise: the picture is now tall, and the yellow box moves down its right side from top to bottom. Is that what you see, filling the box?</string>
     <string name="check_rotation">Display rotation</string>
     <string name="check_rotation_desc">Turn the device; Android must follow</string>
     <string name="check_decode_h264">H.264 decode</string>

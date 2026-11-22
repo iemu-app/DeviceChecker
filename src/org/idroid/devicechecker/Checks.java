@@ -38,6 +38,7 @@ import org.idroid.devicechecker.checks.StorageCheck;
 import org.idroid.devicechecker.checks.SystemInfoCheck;
 import org.idroid.devicechecker.checks.UiCheck;
 import org.idroid.devicechecker.checks.VibrationCheck;
+import org.idroid.devicechecker.checks.VideoLayerCheck;
 import org.idroid.devicechecker.checks.VideoPlaybackCheck;
 import org.idroid.devicechecker.checks.WebViewCheck;
 import org.idroid.devicechecker.checks.WebViewRegionCheck;
@@ -69,6 +70,7 @@ public final class Checks {
                 new H264DecodeCheck(),
                 new HevcDecodeCheck(),
                 new VideoPlaybackCheck(),
+                new VideoLayerCheck(),
                 new H264EncodeCheck(),
                 new CodecsCheck(),
                 new AacCheck(),
