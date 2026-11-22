@@ -204,14 +204,24 @@ public final class NetworkCheck extends Check {
         return DnsResolver.getInstance();
     }
 
-    /** The names of the interfaces that are up, other than loopback and the active one. */
+    /**
+     * The names of the interfaces that are up with an address beyond link-local, other than loopback
+     * and the active one: the iPhone's other interfaces, which the guest mirrors with their addresses.
+     * Android's own (dummy0 and the tunnels) have none.
+     */
     private static String otherInterfaces(String active) {
         List<String> names = new ArrayList<>();
         try {
             java.util.Enumeration<java.net.NetworkInterface> all = java.net.NetworkInterface.getNetworkInterfaces();
             while (all != null && all.hasMoreElements()) {
                 java.net.NetworkInterface i = all.nextElement();
-                if (i.isUp() && !i.isLoopback() && !i.getName().equals(active)) names.add(i.getName());
+                if (!i.isUp() || i.isLoopback() || i.getName().equals(active)) continue;
+                for (java.net.InterfaceAddress address : i.getInterfaceAddresses()) {
+                    if (!address.getAddress().isLinkLocalAddress()) {
+                        names.add(i.getName());
+                        break;
+                    }
+                }
             }
         } catch (java.net.SocketException e) {
             return "unreadable: " + e.getMessage();

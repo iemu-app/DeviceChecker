@@ -96,6 +96,12 @@
     <string name="check_video_playback_desc">H.264 to a SurfaceView for 6 s, as players show video: frames shown and frame rate</string>
     <string name="video_playback_progress">Playing the H.264 sample…</string>
     <string name="check_video_layer">Video shown by iOS</string>
+    <string name="check_now_playing">Now Playing</string>
+    <string name="check_now_playing_desc">A soft tone under a media session: the iPhone\'s Control Center shows it, and pausing and playing it there reach it</string>
+    <string name="now_playing_title">iDroid test tone</string>
+    <string name="now_playing_pause">A soft tone is playing. On the iPhone, open Control Center or the lock screen, find \"iDroid test tone\" from DeviceChecker, and press pause there.</string>
+    <string name="now_playing_play">Paused. Now press play there.</string>
+    <string name="now_playing_shown">Did Now Playing show \"iDroid test tone\", DeviceChecker and a blue picture with a yellow box?</string>
     <string name="check_video_layer_desc">The H.264 sample on a SurfaceView, upright and then turned: iOS shows the video itself, under Android\'s frame</string>
     <string name="video_layer_upright">A blue picture fills the box above, with a yellow box moving along its top from left to right. Is that what you see, smooth and not mirrored?</string>
     <string name="video_layer_turned">The same video turned a quarter turn clockwise: the picture is now tall, and the yellow box moves down its right side from top to bottom. Is that what you see, filling the box?</string>

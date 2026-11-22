@@ -30,7 +30,7 @@ public final class VideoLayerCheck extends Check {
 
     public VideoLayerCheck() {
         super("video_layer", Section.GRAPHICS, R.string.check_video_layer, R.string.check_video_layer_desc,
-                Kind.INTERACTIVE);
+                Kind.MANUAL);
     }
 
     @Override

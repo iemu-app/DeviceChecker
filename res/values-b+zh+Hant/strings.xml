@@ -89,6 +89,12 @@
     <string name="check_video_playback_desc">像播放器一樣把 H.264 解到 SurfaceView 播 6 秒：實際顯示的幀數與幀率</string>
     <string name="video_playback_progress">播放 H.264 範例中…</string>
     <string name="check_video_layer">iOS 顯示的影片</string>
+    <string name="check_now_playing">正在播放</string>
+    <string name="check_now_playing_desc">在 media session 下播放輕柔的音調：iPhone 的控制中心顯示它，在那裡暫停、播放都會傳到它</string>
+    <string name="now_playing_title">iDroid 測試音</string>
+    <string name="now_playing_pause">正在播放輕柔的音調。在 iPhone 上打開控制中心或鎖定畫面，找到 DeviceChecker 的「iDroid 測試音」，在那裡按暫停。</string>
+    <string name="now_playing_play">已暫停。現在在那裡按播放。</string>
+    <string name="now_playing_shown">「正在播放」是否顯示「iDroid 測試音」、DeviceChecker，以及藍底加黃色方塊的圖？</string>
     <string name="check_video_layer_desc">H.264 範例解到 SurfaceView，先正放再轉向：影片由 iOS 自己顯示在 Android 畫面下方</string>
     <string name="video_layer_upright">上方框裡是藍色畫面，一個黃色方塊沿著上緣從左往右移動。看到的是這樣嗎？流暢、沒有左右顛倒？</string>
     <string name="video_layer_turned">同一段影片順時針轉了 90 度：畫面變成直的，黃色方塊沿著右緣從上往下移動。看到的是這樣，而且填滿框嗎？</string>

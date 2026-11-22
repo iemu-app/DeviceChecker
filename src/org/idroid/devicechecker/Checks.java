@@ -25,6 +25,7 @@ import org.idroid.devicechecker.checks.MicrophoneCheck;
 import org.idroid.devicechecker.checks.MotionCheck;
 import org.idroid.devicechecker.checks.NetworkCheck;
 import org.idroid.devicechecker.checks.NotificationCheck;
+import org.idroid.devicechecker.checks.NowPlayingCheck;
 import org.idroid.devicechecker.checks.OpenLinkCheck;
 import org.idroid.devicechecker.checks.PhotoExportCheck;
 import org.idroid.devicechecker.checks.PhotoPickerCheck;
@@ -98,6 +99,7 @@ public final class Checks {
                 new ShareOutCheck(),
                 new ShareInCheck(),
                 new NotificationCheck(),
+                new NowPlayingCheck(),
                 new WebViewCheck(),
                 new WebViewRegionCheck(),
                 // Network & background
