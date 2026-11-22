@@ -99,6 +99,11 @@
     <string name="check_now_playing">Now Playing</string>
     <string name="check_now_playing_desc">A soft tone under a media session: the iPhone\'s Control Center shows it, and pausing and playing it there reach it</string>
     <string name="now_playing_title">iDroid test tone</string>
+    <string name="check_picture_in_picture">Picture in picture</string>
+    <string name="check_picture_in_picture_desc">The H.264 sample under a playing media session keeps playing in a floating window while iDroid is out of the foreground</string>
+    <string name="picture_in_picture_title">iDroid picture in picture test</string>
+    <string name="picture_in_picture_prompt">The sample is playing. Go to the iPhone\'s home screen: the video should move into a floating window and keep playing. After about ten seconds, tap the window\'s button to return to iDroid.</string>
+    <string name="picture_in_picture_question">Did the floating window show the video playing the whole time, the right way up?</string>
     <string name="now_playing_pause">A soft tone is playing. On the iPhone, open Control Center or the lock screen, find \"iDroid test tone\" from DeviceChecker, and press pause there.</string>
     <string name="now_playing_play">Paused. Now press play there.</string>
     <string name="now_playing_shown">Did Now Playing show \"iDroid test tone\", DeviceChecker and a blue picture with a yellow box?</string>

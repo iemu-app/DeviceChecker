@@ -92,6 +92,11 @@
     <string name="check_now_playing">正在播放</string>
     <string name="check_now_playing_desc">在 media session 下播放輕柔的音調：iPhone 的控制中心顯示它，在那裡暫停、播放都會傳到它</string>
     <string name="now_playing_title">iDroid 測試音</string>
+    <string name="check_picture_in_picture">子母畫面</string>
+    <string name="check_picture_in_picture_desc">在播放中的 media session 下播放 H.264 範例，iDroid 離開前景時影片在浮動視窗繼續播放</string>
+    <string name="picture_in_picture_title">iDroid 子母畫面測試</string>
+    <string name="picture_in_picture_prompt">範例正在播放。回到 iPhone 主畫面：影片應該移到浮動視窗並繼續播放。大約十秒後，點視窗上的按鈕回到 iDroid。</string>
+    <string name="picture_in_picture_question">浮動視窗是否一直顯示播放中的影片，而且方向正確？</string>
     <string name="now_playing_pause">正在播放輕柔的音調。在 iPhone 上打開控制中心或鎖定畫面，找到 DeviceChecker 的「iDroid 測試音」，在那裡按暫停。</string>
     <string name="now_playing_play">已暫停。現在在那裡按播放。</string>
     <string name="now_playing_shown">「正在播放」是否顯示「iDroid 測試音」、DeviceChecker，以及藍底加黃色方塊的圖？</string>
