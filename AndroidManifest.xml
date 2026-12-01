@@ -3,7 +3,7 @@
 <!-- The SDK versions come from the build: Android.bp for Soong, the
      aapt2 flags in build-standalone.sh otherwise. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.idroid.devicechecker"
+    package="app.iemu.idroid.devicechecker"
     android:versionCode="1"
     android:versionName="1.0">
 
@@ -30,7 +30,7 @@
     <queries>
         <package android:name="com.google.android.gms" />
         <package android:name="com.android.vending" />
-        <package android:name="org.idroid.host" />
+        <package android:name="app.iemu.idroid.host" />
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
@@ -104,7 +104,7 @@
              for (EXTRA_OUTPUT), in this app's cache. -->
         <provider
             android:name=".CaptureProvider"
-            android:authorities="org.idroid.devicechecker.capture"
+            android:authorities="app.iemu.idroid.devicechecker.capture"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

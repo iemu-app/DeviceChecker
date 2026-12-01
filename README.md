@@ -23,7 +23,7 @@ needs it starts, and a denied permission skips that check.
 For regression tests, adb starts a run and logcat reports it:
 
 ```sh
-adb shell am start -n org.idroid.devicechecker/.MainActivity --es run auto [--ez clear true]
+adb shell am start -n app.iemu.idroid.devicechecker/.MainActivity --es run auto [--ez clear true]
 adb logcat -s DeviceChecker
 ```
 
@@ -32,7 +32,7 @@ adb logcat -s DeviceChecker
 once, so a check that needs a person ends as SKIP ("Needs a person: skipped by
 automation"), and permissions are never requested: a check whose permissions
 are all missing is skipped. Grant them beforehand if needed, for example
-`adb shell pm grant org.idroid.devicechecker android.permission.ACCESS_FINE_LOCATION`
+`adb shell pm grant app.iemu.idroid.devicechecker android.permission.ACCESS_FINE_LOCATION`
 (and `ACCESS_COARSE_LOCATION`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`).
 
 `auto` runs the automatic checks, which need no person at all:
@@ -77,7 +77,7 @@ The code is Java 8 source so it can be compiled against `android.jar` alone.
 
 ## Adding a check
 
-1. Write a subclass of `core.Check` in `src/org/idroid/devicechecker/checks/`:
+1. Write a subclass of `core.Check` in `src/app/iemu/idroid/devicechecker/checks/`:
    an id, a section, a title and a one-line description (string resources in
    `res/values` and `res/values-b+zh+Hant`), its `Kind` (automatic,
    interactive or manual), and `run()`, which returns a

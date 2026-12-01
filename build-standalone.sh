@@ -60,8 +60,8 @@ mkdir "$work/gen" "$work/classes" "$work/dex"
 rm -f "$OUT/DeviceChecker.apk.idsig"
 
 # What was built: the package and the signer (the AOSP test key).
-"$TOOLS/bin/aapt2" dump badging "$OUT/DeviceChecker.apk" | grep -q "^package: name='org.idroid.devicechecker'" ||
-	{ echo "DeviceChecker.apk is not the package org.idroid.devicechecker" >&2; exit 3; }
+"$TOOLS/bin/aapt2" dump badging "$OUT/DeviceChecker.apk" | grep -q "^package: name='app.iemu.idroid.devicechecker'" ||
+	{ echo "DeviceChecker.apk is not the package app.iemu.idroid.devicechecker" >&2; exit 3; }
 want=$(openssl x509 -in "$KEYDIR/testkey.x509.pem" -outform DER | sha256sum | cut -d' ' -f1)
 got=$("$JDK/java" -jar "$TOOLS/lib/apksigner.jar" verify --print-certs "$OUT/DeviceChecker.apk" |
 	sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
