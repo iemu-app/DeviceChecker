@@ -156,6 +156,8 @@
     <string name="check_clipboard_from_ios_desc">Text copied in an iOS app reaches Android</string>
     <string name="check_keyboard">Keyboard</string>
     <string name="check_keyboard_desc">Type a phrase with the iOS keyboard, Chinese included</string>
+    <string name="check_spell_checker">Spell checker</string>
+    <string name="check_spell_checker_desc">iOS checks the spelling of an English sentence with typos: they come back flagged, with suggestions</string>
     <string name="check_appearance">Appearance and language</string>
     <string name="check_appearance_desc">Dark mode, languages, text size, clock and time zone follow iOS</string>
     <string name="check_open_link">Open links</string>
@@ -231,6 +233,7 @@
     <string name="keyboard_phrase_label">Type this:</string>
     <string name="keyboard_prompt">Tap the field and type the phrase above with the iOS keyboard, then tap Done.</string>
     <string name="keyboard_live">Keyboard: %1$s · field above it: %2$s\nTyped: %3$s</string>
+    <string name="spell_progress">Asking the spell checker…</string>
     <string name="appearance_question">Do these match your iOS settings?</string>
     <string name="appearance_values">Dark mode: %1$s\nLanguages: %2$s\nText size: %3$s\n24-Hour Time: %4$s\nTime zone: %5$s\nTime now: %6$s</string>
     <string name="open_link_prompt">Safari opens example.org. Close it and come back.</string>

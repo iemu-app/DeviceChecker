@@ -149,6 +149,8 @@
     <string name="check_clipboard_from_ios_desc">在 iOS app 複製的文字能傳到 Android</string>
     <string name="check_keyboard">鍵盤</string>
     <string name="check_keyboard_desc">用 iOS 鍵盤輸入一段文字，含中文</string>
+    <string name="check_spell_checker">拼字檢查</string>
+    <string name="check_spell_checker_desc">由 iOS 檢查一句有錯字的英文：錯字要被標出，並附上建議</string>
     <string name="check_appearance">外觀與語言</string>
     <string name="check_appearance_desc">深色模式、語言、字體大小、時鐘與時區跟隨 iOS</string>
     <string name="check_open_link">開啟連結</string>
@@ -223,6 +225,7 @@
     <string name="keyboard_phrase_label">請輸入：</string>
     <string name="keyboard_prompt">點輸入框，用 iOS 鍵盤輸入上面那段文字，然後按「完成」。</string>
     <string name="keyboard_live">鍵盤：%1$s · 輸入框在鍵盤上方：%2$s\n已輸入：%3$s</string>
+    <string name="spell_progress">詢問拼字檢查中…</string>
     <string name="appearance_question">這些和你的 iOS 設定一致嗎？</string>
     <string name="appearance_values">深色模式：%1$s\n語言：%2$s\n字體大小：%3$s\n24 小時制：%4$s\n時區：%5$s\n現在時間：%6$s</string>
     <string name="open_link_prompt">Safari 會打開 example.org。關掉後回來。</string>

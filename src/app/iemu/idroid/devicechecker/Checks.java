@@ -35,6 +35,7 @@ import app.iemu.idroid.devicechecker.checks.RotationCheck;
 import app.iemu.idroid.devicechecker.checks.SensorsCheck;
 import app.iemu.idroid.devicechecker.checks.ShareInCheck;
 import app.iemu.idroid.devicechecker.checks.ShareOutCheck;
+import app.iemu.idroid.devicechecker.checks.SpellCheckerCheck;
 import app.iemu.idroid.devicechecker.checks.SpeakerCheck;
 import app.iemu.idroid.devicechecker.checks.StorageCheck;
 import app.iemu.idroid.devicechecker.checks.SystemInfoCheck;
@@ -95,6 +96,7 @@ public final class Checks {
                 new ClipboardToIosCheck(),
                 new ClipboardFromIosCheck(),
                 new KeyboardCheck(),
+                new SpellCheckerCheck(),
                 new AppearanceCheck(),
                 new OpenLinkCheck(),
                 new ShareOutCheck(),
