@@ -334,7 +334,7 @@ public final class ScreenCaptureCheck extends Check {
     private static boolean projectionAllowed(Context context) {
         try {
             AppOpsManager ops = context.getSystemService(AppOpsManager.class);
-            return ops.unsafeCheckOpNoThrow(OP_PROJECT_MEDIA, Process.myUid(), context.getPackageName())
+            return ops.checkOpNoThrow(OP_PROJECT_MEDIA, Process.myUid(), context.getPackageName())
                     == AppOpsManager.MODE_ALLOWED;
         } catch (RuntimeException e) {
             return false;
