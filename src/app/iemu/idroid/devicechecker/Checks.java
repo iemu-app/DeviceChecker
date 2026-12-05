@@ -44,6 +44,7 @@ import app.iemu.idroid.devicechecker.checks.UiCheck;
 import app.iemu.idroid.devicechecker.checks.VibrationCheck;
 import app.iemu.idroid.devicechecker.checks.VideoLayerCheck;
 import app.iemu.idroid.devicechecker.checks.VideoPlaybackCheck;
+import app.iemu.idroid.devicechecker.checks.VoiceOverCheck;
 import app.iemu.idroid.devicechecker.checks.WebViewCheck;
 import app.iemu.idroid.devicechecker.checks.WebViewRegionCheck;
 import app.iemu.idroid.devicechecker.core.Check;
@@ -99,6 +100,7 @@ public final class Checks {
                 new KeyboardCheck(),
                 new SpellCheckerCheck(),
                 new AppearanceCheck(),
+                new VoiceOverCheck(),
                 new OpenLinkCheck(),
                 new ShareOutCheck(),
                 new ShareInCheck(),

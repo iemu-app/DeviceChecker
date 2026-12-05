@@ -155,6 +155,8 @@
     <string name="check_spell_checker_desc">由 iOS 檢查一句有錯字的英文：錯字要被標出，並附上建議</string>
     <string name="check_appearance">外觀與語言</string>
     <string name="check_appearance_desc">深色模式、語言、字體大小、時鐘與時區跟隨 iOS</string>
+    <string name="check_voiceover">旁白（VoiceOver）</string>
+    <string name="check_voiceover_desc">iOS 的旁白念出 Android 的畫面，在按鈕上點兩下會啟用它</string>
     <string name="check_open_link">開啟連結</string>
     <string name="check_open_link_desc">網址以 Safari 打開</string>
     <string name="check_share_out">分享到 iOS</string>
@@ -232,6 +234,11 @@
     <string name="spell_progress">詢問拼字檢查中…</string>
     <string name="appearance_question">這些和你的 iOS 設定一致嗎？</string>
     <string name="appearance_values">深色模式：%1$s\n語言：%2$s\n字體大小：%3$s\n24 小時制：%4$s\n時區：%5$s\n現在時間：%6$s</string>
+    <string name="voiceover_button">用旁白啟用我</string>
+    <string name="voiceover_prompt">開啟旁白：iOS 設定 › 輔助使用 › 旁白，或用輔助使用快速鍵（按三下側邊按鈕或主畫面按鈕）。把旁白移到上方的按鈕，然後點兩下。</string>
+    <string name="voiceover_live">無障礙：%1$s · 橋接：%2$s · 旁白焦點：%3$s · 直接觸碰：%4$s</string>
+    <string name="voiceover_question">旁白有念出按鈕上的文字「用旁白啟用我」嗎？</string>
+    <string name="voiceover_question_hint">現在可以關閉旁白。旁白開著時，請在「是」或「否」上點兩下。</string>
     <string name="open_link_prompt">Safari 會打開 example.org。關掉後回來。</string>
     <string name="open_link_question">Safari 有打開 example.org 嗎？</string>
     <string name="share_out_prompt">iOS 分享面板會帶著一小段文字打開。看過後把它關掉。</string>

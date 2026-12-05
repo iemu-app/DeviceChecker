@@ -162,6 +162,8 @@
     <string name="check_spell_checker_desc">iOS checks the spelling of an English sentence with typos: they come back flagged, with suggestions</string>
     <string name="check_appearance">Appearance and language</string>
     <string name="check_appearance_desc">Dark mode, languages, text size, clock and time zone follow iOS</string>
+    <string name="check_voiceover">VoiceOver</string>
+    <string name="check_voiceover_desc">iOS’s VoiceOver reads Android’s screen, and its double tap activates a button</string>
     <string name="check_open_link">Open links</string>
     <string name="check_open_link_desc">A web link opens in Safari</string>
     <string name="check_share_out">Share to iOS</string>
@@ -240,6 +242,11 @@
     <string name="spell_progress">Asking the spell checker…</string>
     <string name="appearance_question">Do these match your iOS settings?</string>
     <string name="appearance_values">Dark mode: %1$s\nLanguages: %2$s\nText size: %3$s\n24-Hour Time: %4$s\nTime zone: %5$s\nTime now: %6$s</string>
+    <string name="voiceover_button">Activate me with VoiceOver</string>
+    <string name="voiceover_prompt">Turn on VoiceOver: iOS Settings › Accessibility › VoiceOver, or the Accessibility Shortcut (triple-click the side or Home button). Move VoiceOver to the button above and double-tap.</string>
+    <string name="voiceover_live">Accessibility: %1$s · bridge: %2$s · VoiceOver focus: %3$s · touched: %4$s</string>
+    <string name="voiceover_question">Did VoiceOver read the button’s label, “Activate me with VoiceOver”?</string>
+    <string name="voiceover_question_hint">You can turn VoiceOver off now. While it is on, double-tap Yes or No.</string>
     <string name="open_link_prompt">Safari opens example.org. Close it and come back.</string>
     <string name="open_link_question">Did Safari open example.org?</string>
     <string name="share_out_prompt">The iOS share sheet opens with a short text. Look at it, then close it.</string>
