@@ -178,7 +178,7 @@
     <string name="check_network_metered">按流量計費的網路</string>
     <string name="check_network_metered_desc">iPhone 用行動網路或個人熱點時，Android 的網路按流量計費；一般 Wi-Fi 則否</string>
     <string name="check_vpn_consent">VPN 授權</string>
-    <string name="check_vpn_consent_desc">app 要求 VPN 權限，iDroid 立即拒絕：app 的流量都經 iPhone 送出</string>
+    <string name="check_vpn_consent_desc">app 要求 VPN 權限：iDroid 立即拒絕，但 tproxy 模式會詢問使用者，使用者允許後即成立</string>
     <string name="check_lan_listener">從網路連入</string>
     <string name="check_lan_listener_desc">iPhone 所在網路上的另一台裝置打開這個 app 提供的網頁</string>
     <string name="lan_listener_prompt">在同一個 Wi-Fi 或網路上的另一台裝置（電腦或另一支手機）用瀏覽器打開 %1$s。網頁打開就算通過。請用一般方式啟動 iDroid 再執行。</string>
@@ -267,6 +267,7 @@
     <string name="network_live">目前：%1$s · 按流量計費：%2$s</string>
     <string name="metered_question">iPhone 現在用什麼上網？控制中心看得到。</string>
     <string name="metered_hotspot_question">這個 Wi-Fi 是另一支手機的個人熱點，或是它開了「低數據模式」嗎（iOS 設定 › Wi-Fi › ⓘ）？</string>
+    <string name="vpn_prompt">這個網路模式允許 app 使用 VPN。按「開始」會開啟「要允許 VPN 連線嗎？」畫面，請點「允許」。</string>
     <string name="vpn_progress">向 Android 要求 VPN 權限中…</string>
     <string name="background_prompt">切到其他 iOS app，停留至少 5 分鐘。然後回到 iDroid Emu，按「我回來了」。</string>
     <string name="background_too_soon">目前只離開了 %1$s。請離開至少 5 分鐘。</string>

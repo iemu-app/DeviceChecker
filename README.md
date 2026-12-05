@@ -44,7 +44,7 @@ Android's consent screen then grants the capture without showing itself
 `video_playback`, `encode_h264`, `codecs`, `aac`, `clearkey`, `location`,
 `spell_checker`, `network`, `vpn_consent`. `ui` and `video_playback` need
 DeviceChecker on screen; `location` needs a location permission; `network`
-answers its optional "Run again" with Done; `spell_checker` fails while iDroid
+answers its optional "Run again" with Done; `vpn_consent` skips in tproxy mode; `spell_checker` fails while iDroid
 Emu's host services do not answer. A check's kind is `Kind` in its constructor.
 `all` also runs the interactive and manual checks up to their first prompt, so
 it may vibrate, post a notification or set the clipboard before they end as
@@ -129,7 +129,11 @@ Y=81 U=90 V=240.
   printing, text to speech, speech recognition, biometrics, Bluetooth,
   telephony and NFC: not part of the product, or not testable by an ordinary
   app without a server. A VPN is not part of it either: `vpn_consent` checks
-  that Android's VPN consent is declined.
+  that Android's VPN consent is declined in host and null network mode. In
+  tproxy mode (`ro.boot.kernarium.net_mode`) the consent screen asks, so the
+  check prompts the person to tap Allow; under automation that prompt is
+  answered with Skip and the check ends as "Needs a person" without opening
+  the screen.
 - Boot time from tapping Start to the home screen: only the host sees it; the
   report has the boot properties an app can read.
 - Widevine: excluded from iDroid.
