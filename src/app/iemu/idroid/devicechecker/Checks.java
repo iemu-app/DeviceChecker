@@ -24,6 +24,7 @@ import app.iemu.idroid.devicechecker.checks.MemoryCheck;
 import app.iemu.idroid.devicechecker.checks.MicrophoneCheck;
 import app.iemu.idroid.devicechecker.checks.MotionCheck;
 import app.iemu.idroid.devicechecker.checks.NetworkCheck;
+import app.iemu.idroid.devicechecker.checks.NetworkMeteredCheck;
 import app.iemu.idroid.devicechecker.checks.NotificationCheck;
 import app.iemu.idroid.devicechecker.checks.NowPlayingCheck;
 import app.iemu.idroid.devicechecker.checks.PictureInPictureCheck;
@@ -112,6 +113,7 @@ public final class Checks {
                 new ScreenCaptureCheck(),
                 // Network & background
                 new NetworkCheck(),
+                new NetworkMeteredCheck(),
                 new LanListenerCheck(),
                 new BackgroundCheck());
     }

@@ -22,6 +22,7 @@ import app.iemu.idroid.devicechecker.core.Reporter;
 import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.core.Section;
 import app.iemu.idroid.devicechecker.util.Fmt;
+import app.iemu.idroid.devicechecker.util.SystemSettings;
 import org.json.JSONObject;
 
 import java.net.HttpURLConnection;
@@ -36,13 +37,17 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The network Android sees: transports, metered and validated state (iDroid
- * maps iOS's cellular and Low Data Mode to a metered network), an uncached
- * DNS lookup and an HTTPS request. The person may switch the iPhone's network
- * and run it again; every run is kept for the report. iDroid mirrors the
- * iPhone's network, so a run also records whether the name server is the
- * host's, whether the address changed since the previous run (a hash, never
- * the address) and which other interfaces of the iPhone the guest lists.
+ * The network Android sees: transports, metered and validated state, an
+ * uncached DNS lookup and an HTTPS request. iDroid presents one Wi-Fi network
+ * on wlan0 whatever the iPhone uses, validated as soon as it connects and
+ * metered while iOS's path is expensive or constrained (cellular, a personal
+ * hotspot, Low Data Mode), so nothing here depends on an SSID, a supplicant
+ * or scan results; a network that works but is not validated is a warning.
+ * The person may switch the iPhone's network and run it again; every run is
+ * kept for the report. iDroid mirrors the iPhone's network, so a run also
+ * records whether the name server is the host's, the host's metered setting,
+ * whether the address changed since the previous run (a hash, never the
+ * address) and which other interfaces of the iPhone the guest lists.
  */
 public final class NetworkCheck extends Check {
     private static final String HOST = "connectivitycheck.gstatic.com";
@@ -50,6 +55,8 @@ public final class NetworkCheck extends Check {
     private static final int TIMEOUT_MS = 10_000;
     /** The address the host's sockets answer DNS on. */
     private static final String HOST_NAME_SERVER = "10.255.255.254";
+    /** Settings.Global, written by IDroidHost from the device's network state: 1 metered, 0 not. */
+    static final String HOST_METERED = "host_network_metered";
 
     public NetworkCheck() {
         super("network", Section.NETWORK, R.string.check_network, R.string.check_network_desc, Kind.AUTOMATIC);
@@ -64,7 +71,7 @@ public final class NetworkCheck extends Check {
         int runs = 0;
         do {
             reporter.progress(context.getString(R.string.network_progress));
-            last = measure(connectivity, signal);
+            last = measure(connectivity, context.getContentResolver(), signal);
             List<JSONObject> before = store.records(Store.NETWORK_RUNS);
             if (!before.isEmpty() && last.has("address_hash")) {
                 last.put("address_changed", !last.optString("address_hash").equals(
@@ -97,11 +104,13 @@ public final class NetworkCheck extends Check {
         if (!last.optBoolean("connected")) return b.fail("No active network");
         String summary = describe(last);
         if (status != 204) return b.fail(summary);
+        if (!last.optBoolean("validated")) return b.warn("Not validated by Android although HTTPS works: " + summary);
         return b.pass(summary);
     }
 
     /** One run: the active network's state, a DNS lookup and two HTTPS requests. */
-    private static JSONObject measure(ConnectivityManager connectivity, CancellationSignal signal) throws Exception {
+    private static JSONObject measure(ConnectivityManager connectivity, android.content.ContentResolver resolver,
+                                      CancellationSignal signal) throws Exception {
         JSONObject run = new JSONObject();
         run.put("time", java.time.ZonedDateTime.now().withNano(0).toString());
         Network network = connectivity.getActiveNetwork();
@@ -117,6 +126,8 @@ public final class NetworkCheck extends Check {
             run.put("upstream_kbps", caps.getLinkUpstreamBandwidthKbps());
         }
         run.put("metered", connectivity.isActiveNetworkMetered());
+        int hostMetered = SystemSettings.globalInt(resolver, HOST_METERED, -1);
+        if (hostMetered >= 0) run.put("host_network_metered", hostMetered);
         LinkProperties link = connectivity.getLinkProperties(network);
         if (link != null) {
             boolean v4 = false;
@@ -235,6 +246,8 @@ public final class NetworkCheck extends Check {
         StringBuilder text = new StringBuilder(run.optString("time")).append(": ").append(run.optString("transports"));
         text.append(", metered ").append(Fmt.yesNo(run.optBoolean("metered")));
         text.append(", validated ").append(Fmt.yesNo(run.optBoolean("validated")));
+        if (run.has("host_network_metered"))
+            text.append(", host says metered ").append(Fmt.yesNo(run.optInt("host_network_metered") != 0));
         if (run.has("host_name_server"))
             text.append(", host DNS ").append(Fmt.yesNo(run.optBoolean("host_name_server")));
         if (run.has("address_changed"))
@@ -252,7 +265,7 @@ public final class NetworkCheck extends Check {
         return text.toString();
     }
 
-    private static String transports(NetworkCapabilities caps) {
+    static String transports(NetworkCapabilities caps) {
         List<String> names = new ArrayList<>();
         if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) names.add("Wi-Fi");
         if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) names.add("cellular");

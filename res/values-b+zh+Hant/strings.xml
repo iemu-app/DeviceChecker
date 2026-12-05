@@ -39,6 +39,8 @@
     <string name="answer_run_again">再測一次</string>
     <string name="answer_no_change">沒有變化</string>
     <string name="answer_no_rotation">轉不過去</string>
+    <string name="answer_wifi">Wi-Fi</string>
+    <string name="answer_cellular">行動網路</string>
 
     <string name="value_yes">是</string>
     <string name="value_no">否</string>
@@ -173,6 +175,8 @@
     <string name="check_screen_capture_desc">螢幕擷取（MediaProjection）看得到 iOS 畫的網頁，而不是一塊黑色；擷取的幀率</string>
     <string name="check_network">網路</string>
     <string name="check_network_desc">網路類型、計量狀態、DNS 與 HTTPS；換網路後可再測一次</string>
+    <string name="check_network_metered">按流量計費的網路</string>
+    <string name="check_network_metered_desc">iPhone 用行動網路或個人熱點時，Android 的網路按流量計費；一般 Wi-Fi 則否</string>
     <string name="check_lan_listener">從網路連入</string>
     <string name="check_lan_listener_desc">iPhone 所在網路上的另一台裝置打開這個 app 提供的網頁</string>
     <string name="lan_listener_prompt">在同一個 Wi-Fi 或網路上的另一台裝置（電腦或另一支手機）用瀏覽器打開 %1$s。網頁打開就算通過。請用一般方式啟動 iDroid 再執行。</string>
@@ -259,6 +263,8 @@
     <string name="network_progress">量測網路中…</string>
     <string name="network_again_prompt">可選：把 iPhone 在 Wi-Fi 與行動網路之間切換，或開關「低數據模式」，然後按「再測一次」。每次結果都會留在報告裡。</string>
     <string name="network_live">目前：%1$s · 按流量計費：%2$s</string>
+    <string name="metered_question">iPhone 現在用什麼上網？控制中心看得到。</string>
+    <string name="metered_hotspot_question">這個 Wi-Fi 是另一支手機的個人熱點，或是它開了「低數據模式」嗎（iOS 設定 › Wi-Fi › ⓘ）？</string>
     <string name="background_prompt">切到其他 iOS app，停留至少 5 分鐘。然後回到 iDroid Emu，按「我回來了」。</string>
     <string name="background_too_soon">目前只離開了 %1$s。請離開至少 5 分鐘。</string>
 </resources>
