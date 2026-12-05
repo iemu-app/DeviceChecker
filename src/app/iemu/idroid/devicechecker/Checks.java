@@ -46,6 +46,7 @@ import app.iemu.idroid.devicechecker.checks.VibrationCheck;
 import app.iemu.idroid.devicechecker.checks.VideoLayerCheck;
 import app.iemu.idroid.devicechecker.checks.VideoPlaybackCheck;
 import app.iemu.idroid.devicechecker.checks.VoiceOverCheck;
+import app.iemu.idroid.devicechecker.checks.VpnConsentCheck;
 import app.iemu.idroid.devicechecker.checks.WebViewCheck;
 import app.iemu.idroid.devicechecker.checks.WebViewRegionCheck;
 import app.iemu.idroid.devicechecker.core.Check;
@@ -114,6 +115,7 @@ public final class Checks {
                 // Network & background
                 new NetworkCheck(),
                 new NetworkMeteredCheck(),
+                new VpnConsentCheck(),
                 new LanListenerCheck(),
                 new BackgroundCheck());
     }

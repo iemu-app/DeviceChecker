@@ -42,11 +42,13 @@ Android's consent screen then grants the capture without showing itself
 `auto` runs the automatic checks, which need no person at all:
 `system`, `cpu`, `memory`, `storage`, `gpu`, `ui`, `decode_h264`, `decode_hevc`,
 `video_playback`, `encode_h264`, `codecs`, `aac`, `clearkey`, `location`,
-`spell_checker`, `network`. `ui` and `video_playback` need DeviceChecker on
-screen; `location` needs a location permission; `network` answers its optional
-"Run again" with Done. A check's kind is `Kind` in its constructor. `all` also
-runs the interactive and manual checks up to their first prompt, so it may
-vibrate, post a notification or set the clipboard before they end as SKIP.
+`spell_checker`, `network`, `vpn_consent`. `ui` and `video_playback` need
+DeviceChecker on screen; `location` needs a location permission; `network`
+answers its optional "Run again" with Done; `spell_checker` fails while iDroid
+Emu's host services do not answer. A check's kind is `Kind` in its constructor.
+`all` also runs the interactive and manual checks up to their first prompt, so
+it may vibrate, post a notification or set the clipboard before they end as
+SKIP.
 
 Log lines (tag `DeviceChecker`), also written for runs started on screen:
 
@@ -124,9 +126,10 @@ Y=81 U=90 V=240.
   intents; Camera2 is only listed.
 - Vulkan beyond its feature flags: a Vulkan check would need JNI.
 - OAuth sign-in through `ASWebAuthenticationSession`, push notifications,
-  printing, text to speech, speech recognition, biometrics, VPN, Bluetooth,
+  printing, text to speech, speech recognition, biometrics, Bluetooth,
   telephony and NFC: not part of the product, or not testable by an ordinary
-  app without a server.
+  app without a server. A VPN is not part of it either: `vpn_consent` checks
+  that Android's VPN consent is declined.
 - Boot time from tapping Start to the home screen: only the host sees it; the
   report has the boot properties an app can read.
 - Widevine: excluded from iDroid.

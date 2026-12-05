@@ -184,6 +184,8 @@
     <string name="check_network_desc">Network type, metered state, DNS and HTTPS; run it again after switching networks</string>
     <string name="check_network_metered">Metered network</string>
     <string name="check_network_metered_desc">Android’s network is metered while the iPhone is on cellular or a personal hotspot, not on ordinary Wi-Fi</string>
+    <string name="check_vpn_consent">VPN consent</string>
+    <string name="check_vpn_consent_desc">An app asks for VPN permission and iDroid declines at once: apps’ traffic leaves through the iPhone</string>
     <string name="check_lan_listener">Reachable from the network</string>
     <string name="check_lan_listener_desc">Another device on the iPhone\'s network opens a page this app serves</string>
     <string name="lan_listener_prompt">On another device on the same Wi-Fi or network (a computer or another phone), open %1$s in a browser. The check passes when the page opens. Run it from a normal launch of iDroid.</string>
@@ -273,6 +275,7 @@
     <string name="network_live">Now: %1$s · metered: %2$s</string>
     <string name="metered_question">What is the iPhone using for the Internet right now? Its Control Center shows it.</string>
     <string name="metered_hotspot_question">Is that Wi-Fi another phone’s Personal Hotspot, or is Low Data Mode on for it (iOS Settings › Wi-Fi › ⓘ)?</string>
+    <string name="vpn_progress">Asking Android for VPN permission…</string>
     <string name="background_prompt">Switch to another iOS app and stay there for at least 5 minutes. Then come back to iDroid Emu and tap I’m back.</string>
     <string name="background_too_soon">Only %1$s so far. Stay away for at least 5 minutes.</string>
 </resources>
