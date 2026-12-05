@@ -18,6 +18,22 @@ It is an ordinary app: Java against the public SDK only, no AndroidX, no JNI,
 no third-party code. Each runtime permission is requested when the check that
 needs it starts, and a denied permission skips that check.
 
+## Guided test
+
+**Guided test** runs this build's device test (`guide/Guide.java`, the
+**This build** section plus some of the other checks) one step after
+another and goes on from the first step without a result since the guided
+test began. The steps are grouped by the iDroid settings they need (the
+network mode in `ro.boot.kernarium.net_mode`, Root as the KernelSU
+manager's enabled state, a boot recorded during the test): before a group
+the boot does not suit, it says what to change, and the person restarts the
+virtual machine and taps **Continue guided test**, or skips the group.
+While a guided test is under way a boot-completed receiver records when each
+boot ended (the boot time step); it is disabled otherwise. **Copy results**
+copies one line per step, with the person's notes, as English text.
+`Guide.ROUND` names the build the plan tests; a new build's test changes the
+plan and its **This build** checks.
+
 ## Automation
 
 For regression tests, adb starts a run and logcat reports it:

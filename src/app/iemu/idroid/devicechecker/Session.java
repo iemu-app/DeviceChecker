@@ -19,11 +19,15 @@ import app.iemu.idroid.devicechecker.core.Check;
 import app.iemu.idroid.devicechecker.core.PromptHandle;
 import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.core.Status;
+import app.iemu.idroid.devicechecker.guide.Guide;
+import app.iemu.idroid.devicechecker.report.ReportBuilder;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
@@ -149,11 +153,58 @@ public final class Session {
     }
 
     public void runAll() {
-        start(mEntries, false);
+        start(mEntries, false, false);
     }
 
     public void run(Entry entry) {
-        start(Collections.singletonList(entry), false);
+        start(Collections.singletonList(entry), false, false);
+    }
+
+    // The guided run (Guide).
+
+    /** Starts the guided run, or goes on from its first step without a result of this run. */
+    public void runGuided() {
+        if (mRunner != null) return;
+        if (Guide.startedAt(mStore) == 0) Guide.begin(mContext, mStore);
+        List<Entry> queue = guidedLeft();
+        if (queue.isEmpty()) return;
+        start(queue, false, true);
+    }
+
+    /** Begins the guided run again from its first step. */
+    public void restartGuided() {
+        if (mRunner != null) return;
+        Guide.begin(mContext, mStore);
+        changed();
+    }
+
+    /** The guided run's steps without a result of this run, in order. */
+    public List<Entry> guidedLeft() {
+        List<Entry> left = new ArrayList<>();
+        for (String id : Guide.steps()) {
+            Entry entry = entry(id);
+            if (!Guide.done(mStore, entry.result)) left.add(entry);
+        }
+        return left;
+    }
+
+    /** {done, total} of the guided run; done is 0 before it began. */
+    public int[] guidedProgress() {
+        int total = Guide.steps().size();
+        return new int[] {Guide.startedAt(mStore) == 0 ? 0 : total - guidedLeft().size(), total};
+    }
+
+    /** The guided run's results as text for the developer. */
+    public String guidedText() {
+        Map<String, Result> results = new HashMap<>();
+        Map<String, String> titles = new HashMap<>();
+        Context english = ReportBuilder.english(mContext);
+        for (String id : Guide.steps()) {
+            Entry entry = entry(id);
+            results.put(id, entry.result);
+            titles.put(id, english.getString(entry.check.title()));
+        }
+        return Guide.text(mContext, mStore, results, titles);
     }
 
     /** An automated run from adb (Automation): the checks the spec names, optionally after clearing every result. */
@@ -163,15 +214,15 @@ public final class Session {
             return;
         }
         if (clear) clearResults();
-        start(Automation.resolve(mEntries, spec), true);
+        start(Automation.resolve(mEntries, spec), true, false);
     }
 
-    private void start(List<Entry> queue, boolean automated) {
+    private void start(List<Entry> queue, boolean automated, boolean guided) {
         if (mRunner != null) return;
         mLongestPauseMs = 0;
         mHeartbeat = new Heartbeat();
         mHeartbeat.start();
-        mRunner = new Runner(this, queue, automated);
+        mRunner = new Runner(this, queue, automated, guided);
         mRunner.start();
         changed();
     }
@@ -186,6 +237,8 @@ public final class Session {
         if (mHeartbeat != null) mHeartbeat.finish();
         mHeartbeat = null;
         endCheck();
+        // Boots stop being recorded once the guided run has nothing left.
+        if (Guide.startedAt(mStore) != 0 && guidedLeft().isEmpty()) Guide.end(mContext);
         changed();
         if (runner.automated()) Automation.done(mContext, mEntries, runner.results(), runner.wasCancelled());
     }
@@ -231,6 +284,7 @@ public final class Session {
     public void clearResults() {
         if (mRunner != null) return;
         mStore.clear();
+        Guide.end(mContext);
         for (Entry entry : mEntries) {
             entry.result = null;
             entry.status = Status.NOT_RUN;

@@ -15,18 +15,20 @@ import java.util.List;
 /**
  * What outlives the process: every check's last result, and the records some
  * checks keep across runs (network runs, shares received, the background
- * check's starting point). iOS may end the app while the person is in another
+ * check's starting point, the guided run and the last boot it saw end). iOS may end the app while the person is in another
  * app, and a share can arrive when no check is running; both still count.
  */
 public final class Store {
     public static final String NETWORK_RUNS = "network_runs";
     public static final String SHARES = "shares";
     public static final String BACKGROUND = "background";
+    public static final String GUIDE = "guide";
+    public static final String BOOT = "boot";
 
     private final SharedPreferences mResults;
     private final SharedPreferences mState;
 
-    Store(Context context) {
+    public Store(Context context) {
         mResults = context.getSharedPreferences("results", Context.MODE_PRIVATE);
         mState = context.getSharedPreferences("state", Context.MODE_PRIVATE);
     }

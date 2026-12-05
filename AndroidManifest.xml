@@ -2,10 +2,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The SDK versions come from the build: Android.bp for Soong, the
      aapt2 flags in build-standalone.sh otherwise. -->
+<!-- versionCode rises with every change, so a newer image's copy replaces
+     a copy installed by hand over an older image. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.iemu.idroid.devicechecker"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -18,6 +20,8 @@
          while a foreground service of the mediaProjection type runs. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- The guided run's boot time: guide.BootReceiver, enabled only while a guided run is under way. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Every check copes with missing hardware, so none of it is required.
          The camera is reached through the capture intents, which need no
@@ -35,6 +39,8 @@
         <package android:name="com.google.android.gms" />
         <package android:name="com.android.vending" />
         <package android:name="app.iemu.idroid.host" />
+        <!-- The KernelSU manager: iDroid disables it while Root is off. -->
+        <package android:name="com.resukisu.resukisu" />
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
@@ -118,5 +124,26 @@
             android:authorities="app.iemu.idroid.devicechecker.capture"
             android:exported="false"
             android:grantUriPermissions="true" />
+
+        <!-- su for the Root steps, in a process of its own that the check
+             restarts after the person allows DeviceChecker in the KernelSU
+             manager (guide.RootProbe). -->
+        <provider
+            android:name=".guide.RootProbe"
+            android:authorities="app.iemu.idroid.devicechecker.rootprobe"
+            android:exported="false"
+            android:process=":su" />
+
+        <!-- When a boot ended, for the guided run's boot time. Disabled here:
+             Guide enables it while a guided run is under way, so no other
+             boot starts DeviceChecker. -->
+        <receiver
+            android:name=".guide.BootReceiver"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

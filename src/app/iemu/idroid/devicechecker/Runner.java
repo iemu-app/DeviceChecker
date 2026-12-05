@@ -19,6 +19,8 @@ import app.iemu.idroid.devicechecker.core.Reporter;
 import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.core.ScreenTask;
 import app.iemu.idroid.devicechecker.core.Status;
+import app.iemu.idroid.devicechecker.guide.Guide;
+import app.iemu.idroid.devicechecker.guide.Needs;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -38,6 +40,8 @@ final class Runner implements Reporter {
     private final Session mSession;
     private final List<Session.Entry> mQueue;
     private final boolean mAutomated;
+    /** A guided run (Guide): it stops before a group the boot's settings do not suit. */
+    private final boolean mGuided;
     private final List<Result> mResults = new ArrayList<>();
     private final Thread mThread;
     /** Prompts automation answered for the current check. */
@@ -69,10 +73,11 @@ final class Runner implements Reporter {
         }
     };
 
-    Runner(Session session, List<Session.Entry> queue, boolean automated) {
+    Runner(Session session, List<Session.Entry> queue, boolean automated, boolean guided) {
         mSession = session;
         mQueue = new ArrayList<>(queue);
         mAutomated = automated;
+        mGuided = guided;
         mThread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -125,9 +130,25 @@ final class Runner implements Reporter {
 
     private void loop() {
         try {
+            Needs skipped = null;
             for (int i = 0; i < mQueue.size() && !mCancelled; i++) {
                 mIndex = i;
-                runOne(mQueue.get(i));
+                Session.Entry entry = mQueue.get(i);
+                if (mGuided) {
+                    Needs needs = Guide.needs(entry.check.id());
+                    if (needs != null && !Guide.met(mSession.context(), mSession.store(), needs)) {
+                        if (needs != skipped) {
+                            if (!skipGroup(entry, needs)) break;
+                            skipped = needs;
+                        }
+                        mSession.record(entry.check.id(), Result.builder()
+                                .line(Guide.instructions(mSession.context(), needs).toString())
+                                .skip("Skipped by the person: this step needs other iDroid settings")
+                                .withTiming(0, System.currentTimeMillis()));
+                        continue;
+                    }
+                }
+                runOne(entry);
             }
         } finally {
             mCurrent = null;
@@ -186,6 +207,38 @@ final class Runner implements Reporter {
             mResults.add(timed);
         }
         Automation.finished(entry.check, timed);
+    }
+
+    /**
+     * Tells the person which iDroid settings the next group needs. Returns
+     * true when they skip the group; false when they will restart with those
+     * settings, which ends this run, or when the run was stopped.
+     */
+    private boolean skipGroup(final Session.Entry entry, Needs needs) {
+        mCurrent = entry;
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                mSession.setStatus(entry, Status.WAITING);
+            }
+        });
+        Answer answer;
+        try {
+            answer = ask(Prompt.action(Guide.instructions(mSession.context(), needs), R.string.guide_later)
+                    .skip(R.string.guide_skip_group).build());
+        } catch (InterruptedException e) {
+            answer = null;
+        }
+        final boolean skip = answer == Answer.SKIP && !mCancelled;
+        mSession.post(new Runnable() {
+            @Override
+            public void run() {
+                mSession.endCheck();
+                if (!skip) mSession.setStatus(entry, entry.result == null ? Status.NOT_RUN : entry.result.status);
+            }
+        });
+        Thread.interrupted();
+        return skip;
     }
 
     /** A SKIP result when none of the check's permissions is granted; null otherwise. */

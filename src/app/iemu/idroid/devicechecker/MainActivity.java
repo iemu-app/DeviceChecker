@@ -3,6 +3,8 @@ package app.iemu.idroid.devicechecker;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
@@ -49,6 +51,9 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
     private Button mRunAll;
     private Button mReport;
     private Button mClear;
+    private Button mGuided;
+    private Button mGuidedCopy;
+    private Button mGuidedRestart;
     private ViewGroup mStage;
     private View mPromptPanel;
     private TextView mPromptText;
@@ -89,6 +94,9 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
         mRunAll = findViewById(R.id.run_all);
         mReport = findViewById(R.id.report);
         mClear = findViewById(R.id.clear);
+        mGuided = findViewById(R.id.guided);
+        mGuidedCopy = findViewById(R.id.guided_copy);
+        mGuidedRestart = findViewById(R.id.guided_restart);
         mStage = findViewById(R.id.stage);
         mPromptPanel = findViewById(R.id.prompt);
         mPromptText = findViewById(R.id.prompt_text);
@@ -147,6 +155,30 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
             public void onClick(View v) {
                 new AlertDialog.Builder(MainActivity.this).setMessage(R.string.clear_confirm)
                         .setPositiveButton(R.string.clear, (d, w) -> mSession.clearResults())
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            }
+        });
+
+        mGuided.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mSession.runGuided();
+            }
+        });
+        mGuidedCopy.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+                clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.guide_copy_label), mSession.guidedText()));
+                Toast.makeText(MainActivity.this, R.string.guide_copied, Toast.LENGTH_SHORT).show();
+            }
+        });
+        mGuidedRestart.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(R.string.guide_restart_confirm)
+                        .setPositiveButton(R.string.guide_restart, (d, w) -> mSession.restartGuided())
                         .setNegativeButton(android.R.string.cancel, null)
                         .show();
             }
@@ -256,6 +288,11 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
         mRunAll.setText(running ? R.string.stop : R.string.run_all);
         mReport.setEnabled(!running);
         mClear.setEnabled(!running);
+        int[] guided = mSession.guidedProgress();
+        mGuided.setEnabled(!running && guided[0] < guided[1]);
+        mGuided.setText(guided[0] == 0 ? R.string.guide_start : R.string.guide_continue);
+        mGuidedCopy.setEnabled(!running && guided[0] > 0);
+        mGuidedRestart.setEnabled(!running && guided[0] > 0);
         mBanner.setText(banner(running));
         if (mBackCallback != null && running != mBackRegistered) {
             OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
@@ -277,7 +314,11 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
             return current.progress == null ? text : text + "\n" + current.progress;
         }
         int[] counts = ReportBuilder.counts(mSession.entries());
-        return getString(R.string.banner_idle) + "\n" + getString(R.string.banner_counts,
+        int[] guided = mSession.guidedProgress();
+        String guide = guided[0] == 0 ? getString(R.string.guide_banner_new)
+                : guided[0] < guided[1] ? getString(R.string.guide_banner_progress, guided[0], guided[1])
+                : getString(R.string.guide_banner_done, guided[1]);
+        return guide + "\n" + getString(R.string.banner_idle) + "\n" + getString(R.string.banner_counts,
                 counts[0], counts[1], counts[2], counts[3], counts[4]);
     }
 

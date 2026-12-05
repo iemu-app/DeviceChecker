@@ -61,6 +61,8 @@ public final class VpnConsentCheck extends Check {
         Intent consent = VpnService.prepare(context);
         if (consent == null) {
             b.key("consent held");
+            // tproxy lets VPNs run, and Android remembers an Allow given before.
+            if (tproxy) return b.pass("DeviceChecker already holds VPN consent from an earlier Allow: a VPN can be prepared in tproxy mode");
             return b.fail("DeviceChecker already holds VPN consent: Android would let it set up a VPN");
         }
         ComponentName screen = consent.getComponent();

@@ -5,6 +5,8 @@ import app.iemu.idroid.devicechecker.R;
 
 /** The groups of the check list, in the order the list shows them. */
 public enum Section {
+    /** This build's device test, in the guided run's order. */
+    BUILD(R.string.section_build, "This build"),
     SYSTEM(R.string.section_system, "System & performance"),
     GRAPHICS(R.string.section_graphics, "Graphics & media"),
     AUDIO(R.string.section_audio, "Audio & sensors"),

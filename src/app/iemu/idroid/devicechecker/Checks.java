@@ -4,6 +4,8 @@ package app.iemu.idroid.devicechecker;
 import app.iemu.idroid.devicechecker.checks.AacCheck;
 import app.iemu.idroid.devicechecker.checks.AppearanceCheck;
 import app.iemu.idroid.devicechecker.checks.BackgroundCheck;
+import app.iemu.idroid.devicechecker.checks.BuildModeChecks;
+import app.iemu.idroid.devicechecker.checks.BuildQuestionCheck;
 import app.iemu.idroid.devicechecker.checks.CameraPhotoCheck;
 import app.iemu.idroid.devicechecker.checks.CameraVideoCheck;
 import app.iemu.idroid.devicechecker.checks.ClearKeyCheck;
@@ -15,6 +17,7 @@ import app.iemu.idroid.devicechecker.checks.FilesCheck;
 import app.iemu.idroid.devicechecker.checks.GpuCheck;
 import app.iemu.idroid.devicechecker.checks.H264DecodeCheck;
 import app.iemu.idroid.devicechecker.checks.H264EncodeCheck;
+import app.iemu.idroid.devicechecker.checks.KeyboardDeleteCheck;
 import app.iemu.idroid.devicechecker.checks.HevcDecodeCheck;
 import app.iemu.idroid.devicechecker.checks.KeyboardCheck;
 import app.iemu.idroid.devicechecker.checks.LanListenerCheck;
@@ -65,6 +68,23 @@ public final class Checks {
 
     public static List<Check> all() {
         return Arrays.asList(
+                // This build: the guided run's own steps (Guide), which also
+                // runs some of the checks below.
+                BuildQuestionCheck.look(),
+                new KeyboardDeleteCheck(),
+                BuildQuestionCheck.sideKeys(),
+                BuildQuestionCheck.voiceOverApps(),
+                BuildQuestionCheck.captures(),
+                BuildQuestionCheck.dailyUse(),
+                BuildQuestionCheck.arm32(),
+                BuildQuestionCheck.cellular(),
+                new BuildModeChecks.BootTime(),
+                new BuildModeChecks.VpnMode(),
+                new BuildModeChecks.VpnConsentInVpnMode(),
+                new BuildModeChecks.RootOn(),
+                new BuildModeChecks.NoNetwork(),
+                new BuildModeChecks.RootOff(),
+                new BuildModeChecks.StandardAgain(),
                 // System & performance
                 new SystemInfoCheck(),
                 new CpuCheck(),

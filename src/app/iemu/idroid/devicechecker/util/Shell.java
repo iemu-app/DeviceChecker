@@ -69,6 +69,65 @@ public final class Shell {
         }
     }
 
+    /** How a command ended: its exit status (-1 when it ran out of time or did not start) and its output. */
+    public static final class Outcome {
+        public final int exit;
+        public final String output;
+        public final boolean timedOut;
+
+        Outcome(int exit, String output, boolean timedOut) {
+            this.exit = exit;
+            this.output = output;
+            this.timedOut = timedOut;
+        }
+    }
+
+    /** An outcome reported by another process. */
+    public static Outcome outcome(int exit, String output, boolean timedOut) {
+        return new Outcome(exit, output, timedOut);
+    }
+
+    /**
+     * Runs a command as this app, with its output and errors together, and
+     * ends it after timeoutMs: a command that waits for something (su asking
+     * for a grant) cannot hold the check.
+     */
+    public static Outcome command(long timeoutMs, String... command) throws InterruptedException {
+        final Process process;
+        try {
+            process = new ProcessBuilder(command).redirectErrorStream(true).start();
+        } catch (IOException e) {
+            return new Outcome(-1, e.getMessage() == null ? "could not start" : e.getMessage(), false);
+        }
+        final ByteArrayOutputStream output = new ByteArrayOutputStream();
+        Thread reader = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    byte[] all = readAll(process.getInputStream(), 1 << 16);
+                    synchronized (output) {
+                        output.write(all, 0, all.length);
+                    }
+                } catch (IOException ignored) {
+                    // What was read so far stands.
+                }
+            }
+        }, "DeviceChecker command");
+        reader.start();
+        try {
+            boolean ended = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS);
+            if (!ended) process.destroyForcibly();
+            reader.join(1000);
+            String text;
+            synchronized (output) {
+                text = new String(output.toByteArray(), StandardCharsets.UTF_8).trim();
+            }
+            return new Outcome(ended ? process.exitValue() : -1, text, !ended);
+        } finally {
+            process.destroy();
+        }
+    }
+
     private static byte[] readAll(InputStream in, int limit) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
