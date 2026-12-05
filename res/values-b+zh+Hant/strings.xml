@@ -72,6 +72,8 @@
     <string name="notification_channel">檢測</string>
     <string name="notification_title">裝置檢測</string>
     <string name="notification_text">通知測試 %1$s，請點我。</string>
+    <string name="capture_channel">螢幕擷取</string>
+    <string name="capture_notification_text">正在為檢測擷取畫面</string>
 
     <string name="check_system">系統資訊</string>
     <string name="check_system_desc">版本、CPU、記憶體、螢幕、iDroid 建置、圖形、開機與 Play 服務</string>
@@ -165,6 +167,8 @@
     <string name="check_webview_desc">含 JavaScript 橋接的網頁</string>
     <string name="check_webview_region">WebView 區塊</string>
     <string name="check_webview_region_desc">網頁隨清單捲動、接收自己的觸控、被對話框蓋住</string>
+    <string name="check_screen_capture">螢幕擷取</string>
+    <string name="check_screen_capture_desc">螢幕擷取（MediaProjection）看得到 iOS 畫的網頁，而不是一塊黑色；擷取的幀率</string>
     <string name="check_network">網路</string>
     <string name="check_network_desc">網路類型、計量狀態、DNS 與 HTTPS；換網路後可再測一次</string>
     <string name="check_lan_listener">從網路連入</string>
@@ -242,6 +246,9 @@
     <string name="region_scroll_question">上下捲動清單。綠色網頁有跟著文字列精準移動，沒有延遲、縫隙或閃爍嗎？</string>
     <string name="region_touch_question">現在手指從綠色網頁上開始滑。清單有保持不動嗎？</string>
     <string name="region_dialog_question">這個對話框和它周圍變暗的背景，有蓋住綠色網頁嗎？</string>
+    <string name="capture_stage_label">這個畫面會被擷取幾秒鐘。擷取到的畫面要看得到網頁的四種顏色。</string>
+    <string name="capture_prompt">按「開始」。接著 Android 會問是否允許裝置檢測錄製或投放螢幕：也在那裡按「開始」。不會儲存或傳送任何東西。</string>
+    <string name="capture_progress">擷取畫面中…</string>
     <string name="network_progress">量測網路中…</string>
     <string name="network_again_prompt">可選：把 iPhone 在 Wi-Fi 與行動網路之間切換，或開關「低數據模式」，然後按「再測一次」。每次結果都會留在報告裡。</string>
     <string name="network_live">目前：%1$s · 按流量計費：%2$s</string>

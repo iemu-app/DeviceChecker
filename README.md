@@ -34,6 +34,10 @@ automation"), and permissions are never requested: a check whose permissions
 are all missing is skipped. Grant them beforehand if needed, for example
 `adb shell pm grant app.iemu.idroid.devicechecker android.permission.ACCESS_FINE_LOCATION`
 (and `ACCESS_COARSE_LOCATION`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`).
+`screen_capture` asks no one when the projection app op is allowed first,
+`adb shell appops set app.iemu.idroid.devicechecker PROJECT_MEDIA allow`:
+Android's consent screen then grants the capture without showing itself
+(`adb shell appops reset app.iemu.idroid.devicechecker` undoes it).
 
 `auto` runs the automatic checks, which need no person at all:
 `system`, `cpu`, `memory`, `storage`, `gpu`, `ui`, `decode_h264`, `decode_hevc`,

@@ -78,6 +78,8 @@
     <string name="notification_channel">Checks</string>
     <string name="notification_title">DeviceChecker</string>
     <string name="notification_text">Notification test %1$s. Tap me.</string>
+    <string name="capture_channel">Screen capture</string>
+    <string name="capture_notification_text">Capturing the screen for a check</string>
 
     <!-- Checks: titles and one-line descriptions -->
     <string name="check_system">System info</string>
@@ -172,6 +174,8 @@
     <string name="check_webview_desc">A web page with a JavaScript bridge to the app</string>
     <string name="check_webview_region">WebView region</string>
     <string name="check_webview_region_desc">The web page scrolls with the list, takes its touches and stays under dialogs</string>
+    <string name="check_screen_capture">Screen capture</string>
+    <string name="check_screen_capture_desc">A screen capture (MediaProjection) shows the web page iOS draws, not a black hole; the capture\'s frame rate</string>
     <string name="check_network">Network</string>
     <string name="check_network_desc">Network type, metered state, DNS and HTTPS; run it again after switching networks</string>
     <string name="check_lan_listener">Reachable from the network</string>
@@ -250,6 +254,9 @@
     <string name="region_scroll_question">Scroll the list up and down. Does the green page move exactly with the text lines, without lag, gaps or flicker?</string>
     <string name="region_touch_question">Now start a swipe on the green page itself. Does the list stay where it is?</string>
     <string name="region_dialog_question">Does this dialog, and the dimmed background around it, cover the green page?</string>
+    <string name="capture_stage_label">This screen is captured for a few seconds. The capture must show the web page\'s four colours.</string>
+    <string name="capture_prompt">Tap Start. Android then asks whether DeviceChecker may record or cast the screen: tap Start there too. Nothing is saved or sent.</string>
+    <string name="capture_progress">Capturing the screen…</string>
     <string name="network_progress">Measuring the network…</string>
     <string name="network_again_prompt">Optional: switch the iPhone between Wi-Fi and cellular, or turn Low Data Mode on or off, then tap Run again. Every run is kept in the report.</string>
     <string name="network_live">Now: %1$s · metered: %2$s</string>

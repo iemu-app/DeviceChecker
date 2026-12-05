@@ -32,6 +32,7 @@ import app.iemu.idroid.devicechecker.checks.PhotoExportCheck;
 import app.iemu.idroid.devicechecker.checks.PhotoPickerCheck;
 import app.iemu.idroid.devicechecker.checks.PreviewCheck;
 import app.iemu.idroid.devicechecker.checks.RotationCheck;
+import app.iemu.idroid.devicechecker.checks.ScreenCaptureCheck;
 import app.iemu.idroid.devicechecker.checks.SensorsCheck;
 import app.iemu.idroid.devicechecker.checks.ShareInCheck;
 import app.iemu.idroid.devicechecker.checks.ShareOutCheck;
@@ -106,6 +107,7 @@ public final class Checks {
                 new PictureInPictureCheck(),
                 new WebViewCheck(),
                 new WebViewRegionCheck(),
+                new ScreenCaptureCheck(),
                 // Network & background
                 new NetworkCheck(),
                 new LanListenerCheck(),
