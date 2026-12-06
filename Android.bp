@@ -6,8 +6,9 @@ package {
 
 // DeviceChecker: the checks a person runs on a real iPhone or iPad, one after
 // another or one at a time, ending in a report for the developer. It is an
-// ordinary application on the product partition, built against the public SDK
-// only, so it sees the image the way any installed app does.
+// ordinary application built against the public SDK only, so it sees the
+// image the way any installed app does. No partition installs it: the iDroid
+// release places the APK in /data as a seed, a user app like any other.
 android_app {
     name: "DeviceChecker",
     srcs: ["src/**/*.java"],
@@ -16,7 +17,6 @@ android_app {
     manifest: "AndroidManifest.xml",
     sdk_version: "current",
     min_sdk_version: "30",
-    product_specific: true,
     // The video samples are opened as file descriptors into the APK, which
     // needs them stored uncompressed.
     aaptflags: ["-0 .mp4"],

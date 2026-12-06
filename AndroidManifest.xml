@@ -2,12 +2,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The SDK versions come from the build: Android.bp for Soong, the
      aapt2 flags in build-standalone.sh otherwise. -->
-<!-- versionCode rises with every change, so a newer image's copy replaces
-     a copy installed by hand over an older image. -->
+<!-- versionCode rises with every change, so a newer build installs over an
+     older one as an update. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.iemu.idroid.devicechecker"
-    android:versionCode="2"
-    android:versionName="1.1">
+    android:versionCode="3"
+    android:versionName="1.2">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -39,7 +39,9 @@
         <package android:name="com.google.android.gms" />
         <package android:name="com.android.vending" />
         <package android:name="app.iemu.idroid.host" />
-        <!-- The KernelSU manager: iDroid disables it while Root is off. -->
+        <!-- The release's seeds the This build checks look up: DuckDuckGo
+             and the KernelSU manager. -->
+        <package android:name="com.duckduckgo.mobile.android" />
         <package android:name="com.resukisu.resukisu" />
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
@@ -125,9 +127,10 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
-        <!-- su for the Root steps, in a process of its own that the check
-             restarts after the person allows DeviceChecker in the KernelSU
-             manager (guide.RootProbe). -->
+        <!-- su for the Root steps and for telling Root on from off, in a
+             process of its own started anew for each su: KernelSU applies the
+             manager's allow only to processes started after it
+             (guide.RootProbe). -->
         <provider
             android:name=".guide.RootProbe"
             android:authorities="app.iemu.idroid.devicechecker.rootprobe"

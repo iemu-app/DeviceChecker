@@ -33,29 +33,35 @@ import java.util.Map;
  */
 public final class Guide {
     /** The build this plan tests, in the copied results. */
-    public static final String ROUND = "r93";
+    public static final String ROUND = "r96";
 
     private static final Needs STANDARD = new Needs("host", null, false);
     private static final Needs VPN_AND_ROOT = new Needs("tproxy", Boolean.TRUE, true);
     private static final Needs OFFLINE_NO_ROOT = new Needs("null", Boolean.FALSE, false);
+    private static final Needs STANDARD_AGAIN = new Needs("host", null, false);
 
     private static final Map<String, Needs> STEPS = new LinkedHashMap<>();
 
     static {
         // With the usual settings: what needs only the person and iOS.
-        for (String id : new String[] {"build_look", "build_keyboard_delete", "build_side_keys", "spell_checker",
-                "voiceover", "build_voiceover_apps", "screen_capture", "build_captures", "build_daily_use",
-                "build_arm32", "network", "network_metered", "build_cellular", "vpn_consent"}) {
+        for (String id : new String[] {"build_seeds", "build_look", "build_keyboard_delete", "build_side_keys",
+                "spell_checker", "voiceover", "build_voiceover_apps", "screen_capture", "build_captures",
+                "build_daily_use", "build_arm32", "network", "network_metered", "build_cellular", "vpn_consent"}) {
             STEPS.put(id, STANDARD);
         }
-        // One restart: VPN compatible and Root on; its boot is the timed one.
-        for (String id : new String[] {"build_boot", "build_vpn_mode", "build_vpn_consent_vpn", "build_root_on"}) {
+        // One restart: VPN compatible and Root on; its boot is the timed one
+        // and the first with Root on. DuckDuckGo, the browser the steps before
+        // use, goes last, before the next restart.
+        for (String id : new String[] {"build_boot", "build_root_first_start", "build_vpn_mode",
+                "build_vpn_consent_vpn", "build_root_on", "build_seed_uninstall"}) {
             STEPS.put(id, VPN_AND_ROOT);
         }
-        // Another restart: no network and Root off.
-        for (String id : new String[] {"build_no_network", "build_root_off"}) STEPS.put(id, OFFLINE_NO_ROOT);
-        // Back to the usual settings.
-        STEPS.put("build_standard_again", new Needs("host", null, false));
+        // Another restart: no network and Root off; DuckDuckGo must still be gone.
+        for (String id : new String[] {"build_seed_gone", "build_no_network", "build_root_off"}) {
+            STEPS.put(id, OFFLINE_NO_ROOT);
+        }
+        // Back to the usual settings, with the internet to install DuckDuckGo again.
+        for (String id : new String[] {"build_standard_again", "build_seed_reinstall"}) STEPS.put(id, STANDARD_AGAIN);
     }
 
     private Guide() {
@@ -111,19 +117,50 @@ public final class Guide {
 
     // The boot.
 
-    /** Whether the boot under way has what the group needs. */
-    public static boolean met(Context context, Store store, Needs needs) {
-        if (needs.netMode != null && !needs.netMode.equals(BootState.netMode())) return false;
-        if (needs.root != null && needs.root != BootState.rootOn(context)) return false;
+    /** How the boot under way suits a group. */
+    public enum Fit {
+        /** It has what the group needs. */
+        MET,
+        /** It lacks something the group needs: the person restarts with it, or skips the group. */
+        UNMET,
+        /**
+         * It has the network and the boot the group needs, and su cannot tell
+         * the Root switch yet: the person says whether this start has the
+         * group's Root setting, and the group's Root steps check it.
+         */
+        ROOT_UNKNOWN
+    }
+
+    /** How the boot under way suits the group. May run su, so not on the main thread. */
+    public static Fit fit(Context context, Store store, Needs needs) throws InterruptedException {
+        if (needs.netMode != null && !needs.netMode.equals(BootState.netMode())) return Fit.UNMET;
         if (needs.freshBoot) {
             JSONObject boot = BootState.thisBoot(context, store);
-            if (boot == null || boot.optLong("at") < startedAt(store)) return false;
+            if (boot == null || boot.optLong("at") < startedAt(store)) return Fit.UNMET;
         }
-        return true;
+        if (needs.root == null) return Fit.MET;
+        BootState.Root root = BootState.root(context, store);
+        if (root == BootState.Root.UNKNOWN) return Fit.ROOT_UNKNOWN;
+        return (root == BootState.Root.ON) == needs.root ? Fit.MET : Fit.UNMET;
     }
 
     /** What the person changes in iDroid and does for a group the boot does not suit. */
     public static CharSequence instructions(Context context, Needs needs) {
+        CharSequence settings = settings(context, needs);
+        if (settings.length() == 0) return context.getString(R.string.guide_restart_only);
+        return context.getString(R.string.guide_restart_with, settings);
+    }
+
+    /**
+     * For a group whose Root setting su cannot tell yet: the group's settings,
+     * and that the person says whether this start has them.
+     */
+    public static CharSequence rootQuestion(Context context, Needs needs) {
+        return context.getString(Boolean.TRUE.equals(needs.root) ? R.string.guide_root_unknown_on
+                : R.string.guide_root_unknown_off, settings(context, needs));
+    }
+
+    private static CharSequence settings(Context context, Needs needs) {
         StringBuilder settings = new StringBuilder();
         if (needs.netMode != null) {
             int mode = "tproxy".equals(needs.netMode) ? R.string.guide_net_vpn
@@ -134,8 +171,12 @@ public final class Guide {
             if (settings.length() > 0) settings.append(context.getString(R.string.guide_setting_separator));
             settings.append(context.getString(needs.root ? R.string.guide_setting_root_on : R.string.guide_setting_root_off));
         }
-        if (settings.length() == 0) return context.getString(R.string.guide_restart_only);
-        return context.getString(R.string.guide_restart_with, settings);
+        return settings;
+    }
+
+    /** The boot's settings as far as DeviceChecker knows them without running su, for the results. */
+    public static String seen(Context context, Store store) {
+        return "network " + BootState.netMode() + ", root " + BootState.knownRoot(context, store).report;
     }
 
     // The copied results.
@@ -150,7 +191,7 @@ public final class Guide {
         out.append('\n').append("Android ").append(Shell.getprop("ro.build.display.id"))
                 .append(" · ").append(Build.MODEL)
                 .append(" · network ").append(BootState.netMode())
-                .append(" · root ").append(BootState.rootOn(context) ? "on" : "off").append('\n');
+                .append(" · root ").append(BootState.knownRoot(context, store).report).append('\n');
         int number = 0;
         int open = 0;
         for (String id : steps()) {

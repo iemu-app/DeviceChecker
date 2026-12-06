@@ -37,6 +37,7 @@ import app.iemu.idroid.devicechecker.checks.PhotoPickerCheck;
 import app.iemu.idroid.devicechecker.checks.PreviewCheck;
 import app.iemu.idroid.devicechecker.checks.RotationCheck;
 import app.iemu.idroid.devicechecker.checks.ScreenCaptureCheck;
+import app.iemu.idroid.devicechecker.checks.SeedChecks;
 import app.iemu.idroid.devicechecker.checks.SensorsCheck;
 import app.iemu.idroid.devicechecker.checks.ShareInCheck;
 import app.iemu.idroid.devicechecker.checks.ShareOutCheck;
@@ -70,6 +71,7 @@ public final class Checks {
         return Arrays.asList(
                 // This build: the guided run's own steps (Guide), which also
                 // runs some of the checks below.
+                new SeedChecks.Installed(),
                 BuildQuestionCheck.look(),
                 new KeyboardDeleteCheck(),
                 BuildQuestionCheck.sideKeys(),
@@ -79,12 +81,16 @@ public final class Checks {
                 BuildQuestionCheck.arm32(),
                 BuildQuestionCheck.cellular(),
                 new BuildModeChecks.BootTime(),
+                new BuildModeChecks.RootFirstStart(),
                 new BuildModeChecks.VpnMode(),
                 new BuildModeChecks.VpnConsentInVpnMode(),
                 new BuildModeChecks.RootOn(),
+                new SeedChecks.Uninstall(),
+                new SeedChecks.StaysGone(),
                 new BuildModeChecks.NoNetwork(),
                 new BuildModeChecks.RootOff(),
                 new BuildModeChecks.StandardAgain(),
+                new SeedChecks.Reinstall(),
                 // System & performance
                 new SystemInfoCheck(),
                 new CpuCheck(),

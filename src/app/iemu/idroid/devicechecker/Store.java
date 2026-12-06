@@ -15,7 +15,9 @@ import java.util.List;
 /**
  * What outlives the process: every check's last result, and the records some
  * checks keep across runs (network runs, shares received, the background
- * check's starting point, the guided run and the last boot it saw end). iOS may end the app while the person is in another
+ * check's starting point, the guided run and the last boot it saw end, what
+ * su showed of this boot's Root switch, and whether the KernelSU manager ever
+ * allowed DeviceChecker). iOS may end the app while the person is in another
  * app, and a share can arrive when no check is running; both still count.
  */
 public final class Store {
@@ -24,6 +26,10 @@ public final class Store {
     public static final String BACKGROUND = "background";
     public static final String GUIDE = "guide";
     public static final String BOOT = "boot";
+    /** What su showed of the Root switch, and in which boot (guide.BootState). */
+    public static final String ROOT = "root";
+    /** When su first gave DeviceChecker root: the KernelSU manager allows it from then on. */
+    public static final String SU_ALLOWED = "su_allowed";
 
     private final SharedPreferences mResults;
     private final SharedPreferences mState;
@@ -86,8 +92,12 @@ public final class Store {
         else mState.edit().putString(name, value.toString()).commit();
     }
 
+    /** Forgets every result and record, except that the KernelSU manager allows DeviceChecker: the manager still does. */
     public synchronized void clear() {
+        String allowed = mState.getString(SU_ALLOWED, null);
         mResults.edit().clear().apply();
-        mState.edit().clear().apply();
+        SharedPreferences.Editor state = mState.edit().clear();
+        if (allowed != null) state.putString(SU_ALLOWED, allowed);
+        state.apply();
     }
 }

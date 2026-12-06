@@ -22,8 +22,13 @@ import app.iemu.idroid.devicechecker.util.Shell;
 public final class RootProbe extends ContentProvider {
     private static final String AUTHORITY = "app.iemu.idroid.devicechecker.rootprobe";
     private static final String PROCESS_SUFFIX = ":su";
+    /** The exit status of an su that never answered: no process exits with it. */
+    public static final int NO_ANSWER = -2;
 
-    /** su -c id in a process started now: its exit status, output and whether it ran out of time. */
+    /**
+     * su -c id in a process started now: its exit status (NO_ANSWER when the
+     * process never answered), output and whether it ran out of time.
+     */
     public static Shell.Outcome su(Context context) throws InterruptedException {
         stop(context);
         Bundle answer = null;
@@ -35,7 +40,7 @@ public final class RootProbe extends ContentProvider {
                 Thread.sleep(500);
             }
         }
-        if (answer == null) return Shell.outcome(-1, "the su process did not answer", false);
+        if (answer == null) return Shell.outcome(NO_ANSWER, "the su process did not answer", false);
         return Shell.outcome(answer.getInt("exit"), answer.getString("output", ""), answer.getBoolean("timed_out"));
     }
 
@@ -70,7 +75,7 @@ public final class RootProbe extends ContentProvider {
             answer.putString("output", outcome.output);
             answer.putBoolean("timed_out", outcome.timedOut);
         } catch (InterruptedException e) {
-            answer.putInt("exit", -1);
+            answer.putInt("exit", NO_ANSWER);
             answer.putString("output", "interrupted");
         }
         return answer;

@@ -302,11 +302,17 @@
     <string name="guide_net_standard">Standard</string>
     <string name="guide_net_vpn">VPN compatible</string>
     <string name="guide_net_none">No network</string>
+    <string name="guide_root_unknown_on">The next steps need you to have set %1$s before this start. DeviceChecker can’t see Root until the KernelSU manager allows it, so the Root steps check it themselves. If you did, tap Root is on. If not, in iDroid Emu stop the virtual machine, set them, then start it again. Once Android is up, open DeviceChecker and tap Continue guided test.</string>
+    <string name="guide_root_unknown_off">The next steps need you to have set %1$s before this start. DeviceChecker can tell Root off only after the KernelSU manager has allowed it once, which hasn’t happened yet. If you did, tap Root is off. If not, in iDroid Emu stop the virtual machine, set them, then start it again. Once Android is up, open DeviceChecker and tap Continue guided test.</string>
+    <string name="guide_root_is_on">Root is on</string>
+    <string name="guide_root_is_off">Root is off</string>
     <string name="note_title">What went wrong?</string>
     <string name="note_message">A short note for the developer (optional).</string>
     <string name="note_save">Save</string>
     <string name="build_probe_progress">Trying the internet…</string>
 
+    <string name="check_build_seeds">Apps placed by iDroid</string>
+    <string name="check_build_seeds_desc">DuckDuckGo, DeviceChecker and the KernelSU manager are ordinary apps iDroid placed in /data</string>
     <string name="check_build_look">New look</string>
     <string name="check_build_look_desc">iDroid’s screens in the new style, light and dark</string>
     <string name="build_look_question">Look through iDroid Emu’s home screen, its starting screen and the side keys’ Settings pages, once in light and once in dark mode. Are the colours consistent and every text readable?</string>
@@ -341,6 +347,10 @@
     <string name="build_cellular_hint">Skip this if this device has no cellular data.</string>
     <string name="check_build_boot">Boot time</string>
     <string name="check_build_boot_desc">How long Android took to start in the last restart of the guided test</string>
+    <string name="check_build_root_first_start">Root at the first start</string>
+    <string name="check_build_root_first_start_desc">At the first start with Root on, the KernelSU manager works at once, modules included</string>
+    <string name="build_root_first_start_question">Without opening anything else first, open the KernelSU manager from Android’s home screen. Does its home screen say Working, with no warning about an unofficial manager, and does its Modules page show the module list (or No module installed) with an install button?</string>
+    <string name="build_root_first_start_hint">Best right at the first start after turning Root on. Come back to DeviceChecker to answer.</string>
     <string name="check_build_vpn_mode">VPN compatible network</string>
     <string name="check_build_vpn_mode_desc">The internet and VPN apps with the VPN compatible network setting</string>
     <string name="build_vpn_mode_question">With VPN compatible: do web pages load in a browser, and if you have a VPN app, does it connect with pages still loading? If you have a firewall app, does blocking the browser stop its pages?</string>
@@ -348,14 +358,24 @@
     <string name="check_build_vpn_consent_vpn">VPN permission (VPN compatible)</string>
     <string name="check_build_vpn_consent_vpn_desc">With VPN compatible, Android asks before an app may run a VPN</string>
     <string name="check_build_root_on">Root on</string>
-    <string name="check_build_root_on_desc">The KernelSU manager works and gives root to an app it allows</string>
-    <string name="build_root_manager_question">Open the KernelSU manager from Android’s home screen. Does it say it is working, with no warning about an unofficial manager?</string>
-    <string name="build_root_manager_hint">Come back to DeviceChecker to answer.</string>
+    <string name="check_build_root_on_desc">su gives DeviceChecker root once the KernelSU manager allows it</string>
     <string name="build_root_allow_prompt">In the KernelSU manager’s superuser list, allow DeviceChecker, then come back and tap Done.</string>
+    <string name="build_root_allow_hint">If the manager says Not installed or Unsupported, Root is off in this start: tap Skip.</string>
+    <string name="check_build_seed_uninstall">Uninstall DuckDuckGo</string>
+    <string name="check_build_seed_uninstall_desc">DuckDuckGo uninstalls from the home screen like any app</string>
+    <string name="build_seed_uninstall_prompt">Uninstall DuckDuckGo from Android’s home screen: touch and hold its icon, open App info, tap Uninstall and confirm. The step ends by itself once DuckDuckGo is gone; otherwise tap Done.</string>
+    <string name="check_build_seed_gone">DuckDuckGo stays uninstalled</string>
+    <string name="check_build_seed_gone_desc">After a restart, the uninstalled DuckDuckGo does not come back</string>
     <string name="check_build_no_network">No network</string>
     <string name="check_build_no_network_desc">Nothing reaches the internet with the No network setting</string>
     <string name="check_build_root_off">Root off</string>
-    <string name="check_build_root_off_desc">With Root off no app gets root and the KernelSU manager is hidden</string>
+    <string name="check_build_root_off_desc">With Root off no app gets root and the KernelSU manager says KernelSU is not active</string>
+    <string name="build_root_off_question">Open the KernelSU manager from Android’s home screen. Does its home screen say KernelSU is not active (Not installed or Unsupported) instead of Working?</string>
+    <string name="build_root_off_hint">Come back to DeviceChecker to answer.</string>
     <string name="check_build_standard_again">Back to Standard</string>
     <string name="check_build_standard_again_desc">The usual settings again, with the internet</string>
+    <string name="check_build_seed_reinstall">Install DuckDuckGo again</string>
+    <string name="check_build_seed_reinstall_desc">Optional: DuckDuckGo installs again by hand as an ordinary app</string>
+    <string name="build_seed_reinstall_prompt">Optional: if you want DuckDuckGo back, install it again the way you install any app. The step ends by itself once it is installed; otherwise tap Done.</string>
+    <string name="build_seed_reinstall_hint">For example, its APK from DuckDuckGo’s website. Tap Skip to leave it uninstalled.</string>
 </resources>

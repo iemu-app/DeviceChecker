@@ -131,19 +131,35 @@ final class Runner implements Reporter {
     private void loop() {
         try {
             Needs skipped = null;
+            // The group whose Root setting the person vouched for: its steps run without asking again.
+            Needs vouched = null;
             for (int i = 0; i < mQueue.size() && !mCancelled; i++) {
                 mIndex = i;
                 Session.Entry entry = mQueue.get(i);
                 if (mGuided) {
                     Needs needs = Guide.needs(entry.check.id());
-                    if (needs != null && !Guide.met(mSession.context(), mSession.store(), needs)) {
+                    Guide.Fit fit;
+                    try {
+                        fit = needs == null || needs == vouched ? Guide.Fit.MET
+                                : Guide.fit(mSession.context(), mSession.store(), needs);
+                    } catch (InterruptedException e) {
+                        break;
+                    }
+                    if (fit != Guide.Fit.MET) {
                         if (needs != skipped) {
-                            if (!skipGroup(entry, needs)) break;
+                            Decision decision = askGroup(entry, needs, fit);
+                            if (decision == Decision.STOP) break;
+                            if (decision == Decision.GO_ON) {
+                                vouched = needs;
+                                runOne(entry);
+                                continue;
+                            }
                             skipped = needs;
                         }
                         mSession.record(entry.check.id(), Result.builder()
                                 .line(Guide.instructions(mSession.context(), needs).toString())
-                                .skip("Skipped by the person: this step needs other iDroid settings")
+                                .skip("Skipped by the person: this step needs other iDroid settings (this boot: "
+                                        + Guide.seen(mSession.context(), mSession.store()) + ")")
                                 .withTiming(0, System.currentTimeMillis()));
                         continue;
                     }
@@ -209,12 +225,22 @@ final class Runner implements Reporter {
         Automation.finished(entry.check, timed);
     }
 
+    /** What the person does about a group the boot does not suit. */
+    private enum Decision {
+        /** They restart with the group's settings (or the run was stopped): this run ends. */
+        STOP,
+        /** They skip the group. */
+        SKIP,
+        /** They say this start has the group's Root setting, which su cannot tell yet: the group runs. */
+        GO_ON
+    }
+
     /**
-     * Tells the person which iDroid settings the next group needs. Returns
-     * true when they skip the group; false when they will restart with those
-     * settings, which ends this run, or when the run was stopped.
+     * Tells the person which iDroid settings the next group needs. When only
+     * the Root setting is in doubt they may also say this start has it, and
+     * the group's own Root steps check it.
      */
-    private boolean skipGroup(final Session.Entry entry, Needs needs) {
+    private Decision askGroup(final Session.Entry entry, Needs needs, Guide.Fit fit) {
         mCurrent = entry;
         mSession.post(new Runnable() {
             @Override
@@ -222,23 +248,35 @@ final class Runner implements Reporter {
                 mSession.setStatus(entry, Status.WAITING);
             }
         });
+        Prompt prompt;
+        if (fit == Guide.Fit.ROOT_UNKNOWN) {
+            prompt = Prompt.action(Guide.rootQuestion(mSession.context(), needs),
+                    Boolean.TRUE.equals(needs.root) ? R.string.guide_root_is_on : R.string.guide_root_is_off)
+                    .no(R.string.guide_later).skip(R.string.guide_skip_group).build();
+        } else {
+            prompt = Prompt.action(Guide.instructions(mSession.context(), needs), R.string.guide_later)
+                    .skip(R.string.guide_skip_group).build();
+        }
         Answer answer;
         try {
-            answer = ask(Prompt.action(Guide.instructions(mSession.context(), needs), R.string.guide_later)
-                    .skip(R.string.guide_skip_group).build());
+            answer = ask(prompt);
         } catch (InterruptedException e) {
             answer = null;
         }
-        final boolean skip = answer == Answer.SKIP && !mCancelled;
+        final Decision decision = mCancelled || answer == null ? Decision.STOP
+                : answer == Answer.SKIP ? Decision.SKIP
+                : answer == Answer.YES && fit == Guide.Fit.ROOT_UNKNOWN ? Decision.GO_ON : Decision.STOP;
         mSession.post(new Runnable() {
             @Override
             public void run() {
                 mSession.endCheck();
-                if (!skip) mSession.setStatus(entry, entry.result == null ? Status.NOT_RUN : entry.result.status);
+                if (decision == Decision.STOP) {
+                    mSession.setStatus(entry, entry.result == null ? Status.NOT_RUN : entry.result.status);
+                }
             }
         });
         Thread.interrupted();
-        return skip;
+        return decision;
     }
 
     /** A SKIP result when none of the check's permissions is granted; null otherwise. */
