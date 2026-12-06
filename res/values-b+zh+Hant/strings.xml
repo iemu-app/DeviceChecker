@@ -304,7 +304,7 @@
     <string name="build_probe_progress">正在測試網路連線…</string>
 
     <string name="check_build_seeds">iDroid 放好的 App</string>
-    <string name="check_build_seeds_desc">DuckDuckGo、DeviceChecker 與 KernelSU 管理器是 iDroid 放進 /data 的一般 App</string>
+    <string name="check_build_seeds_desc">DuckDuckGo 與 DeviceChecker 是 iDroid 放進 /data 的一般 App；KernelSU 管理器在第一次打開 Root 開機時才放進去</string>
     <string name="check_build_look">新外觀</string>
     <string name="check_build_look_desc">iDroid 各畫面的新風格，淺色與深色</string>
     <string name="build_look_question">看一遍 iDroid Emu 的首頁、開機畫面和側邊按鈕的「設定」各頁，淺色、深色模式各一次。配色一致、文字都看得清楚嗎？</string>
@@ -340,8 +340,8 @@
     <string name="check_build_boot">開機時間</string>
     <string name="check_build_boot_desc">引導測試最近一次重開時 Android 開機花了多久</string>
     <string name="check_build_root_first_start">第一次開機就有 Root</string>
-    <string name="check_build_root_first_start_desc">打開 Root 後第一次開機，KernelSU 管理器馬上就能用，模組也能用</string>
-    <string name="build_root_first_start_question">不先打開其他東西，直接從 Android 桌面打開 KernelSU 管理器。首頁顯示「運作中」、沒有「非官方管理器」之類的警告，而且「模組」頁顯示模組清單（或「未安裝任何模組」）和安裝按鈕嗎？</string>
+    <string name="check_build_root_first_start_desc">打開 Root 後第一次開機，官方 KernelSU 管理器馬上就能用，而且已經為 iDroid 設定好</string>
+    <string name="build_root_first_start_question">不先打開其他東西，直接從 Android 桌面打開 KernelSU 管理器。首頁顯示「運作中」，沒有「非官方管理器」或要求更新之類的警告，「模組」頁顯示模組清單（或「未安裝任何模組」）和安裝按鈕；「設定」裡的「檢查更新」是關的，「超級使用者」（顯示系統 App 後）裡 Shell 已允許嗎？</string>
     <string name="build_root_first_start_hint">最好在打開 Root 後的第一次開機就看。看完回到 DeviceChecker 回答。</string>
     <string name="check_build_vpn_mode">支援VPN 網路</string>
     <string name="check_build_vpn_mode_desc">「網路」設成「支援VPN」時的上網與 VPN App</string>
@@ -353,6 +353,12 @@
     <string name="check_build_root_on_desc">KernelSU 管理器允許 DeviceChecker 後，su 會給它 Root 權限</string>
     <string name="build_root_allow_prompt">在 KernelSU 管理器的超級使用者清單裡允許 DeviceChecker，然後回來按「完成」。</string>
     <string name="build_root_allow_hint">如果管理器顯示「未安裝」或「不支援」，代表這次開機 Root 是關閉的：請按「略過」。</string>
+    <string name="check_build_root_manager_reinstall">刪掉再裝回 KernelSU 管理器</string>
+    <string name="check_build_root_manager_reinstall_desc">沒有管理器時，它允許過的 App 照樣有 Root；手動裝回官方管理器後又能用</string>
+    <string name="build_root_manager_uninstall_prompt">從 Android 桌面解除安裝 KernelSU 管理器：長按它的圖示，打開「應用程式資訊」，按「解除安裝」並確認。管理器不見後這步會自動結束；不然請按「完成」。</string>
+    <string name="build_root_manager_install_prompt">接著手動安裝官方 KernelSU 管理器：在 DuckDuckGo 打開 github.com/tiann/KernelSU/releases/tag/v3.3.1，下載 KernelSU_v3.3.1_32680-release.apk 並安裝（Android 詢問時，允許 DuckDuckGo 安裝 App）。裝好後這步會自動結束；不然請按「完成」。</string>
+    <string name="build_root_manager_install_hint">請用 3.3.1 版：更新的版本可能需要比這個 iDroid 版本更新的 KernelSU 核心。想讓管理器維持解除安裝就按「略過」。</string>
+    <string name="build_root_manager_working_question">打開你剛裝的 KernelSU 管理器。首頁顯示「運作中」嗎？</string>
     <string name="check_build_seed_uninstall">解除安裝 DuckDuckGo</string>
     <string name="check_build_seed_uninstall_desc">DuckDuckGo 能像一般 App 一樣從桌面解除安裝</string>
     <string name="build_seed_uninstall_prompt">從 Android 桌面解除安裝 DuckDuckGo：長按它的圖示，打開「應用程式資訊」，按「解除安裝」並確認。DuckDuckGo 不見後這步會自動結束；不然請按「完成」。</string>

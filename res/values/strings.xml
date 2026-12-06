@@ -312,7 +312,7 @@
     <string name="build_probe_progress">Trying the internet…</string>
 
     <string name="check_build_seeds">Apps placed by iDroid</string>
-    <string name="check_build_seeds_desc">DuckDuckGo, DeviceChecker and the KernelSU manager are ordinary apps iDroid placed in /data</string>
+    <string name="check_build_seeds_desc">DuckDuckGo and DeviceChecker are ordinary apps iDroid placed in /data; the KernelSU manager comes with the first start with Root on</string>
     <string name="check_build_look">New look</string>
     <string name="check_build_look_desc">iDroid’s screens in the new style, light and dark</string>
     <string name="build_look_question">Look through iDroid Emu’s home screen, its starting screen and the side keys’ Settings pages, once in light and once in dark mode. Are the colours consistent and every text readable?</string>
@@ -348,8 +348,8 @@
     <string name="check_build_boot">Boot time</string>
     <string name="check_build_boot_desc">How long Android took to start in the last restart of the guided test</string>
     <string name="check_build_root_first_start">Root at the first start</string>
-    <string name="check_build_root_first_start_desc">At the first start with Root on, the KernelSU manager works at once, modules included</string>
-    <string name="build_root_first_start_question">Without opening anything else first, open the KernelSU manager from Android’s home screen. Does its home screen say Working, with no warning about an unofficial manager, and does its Modules page show the module list (or No module installed) with an install button?</string>
+    <string name="check_build_root_first_start_desc">At the first start with Root on, the official KernelSU manager works at once, set up for iDroid</string>
+    <string name="build_root_first_start_question">Without opening anything else first, open the KernelSU manager from Android’s home screen. Does its home screen say Working, with no warning about an unofficial manager or a needed update, and does its Modules page show the module list (or No module installed) with an install button? In its Settings, is Check for updates off, and in Superuser (with system apps shown) is Shell allowed?</string>
     <string name="build_root_first_start_hint">Best right at the first start after turning Root on. Come back to DeviceChecker to answer.</string>
     <string name="check_build_vpn_mode">VPN compatible network</string>
     <string name="check_build_vpn_mode_desc">The internet and VPN apps with the VPN compatible network setting</string>
@@ -361,6 +361,12 @@
     <string name="check_build_root_on_desc">su gives DeviceChecker root once the KernelSU manager allows it</string>
     <string name="build_root_allow_prompt">In the KernelSU manager’s superuser list, allow DeviceChecker, then come back and tap Done.</string>
     <string name="build_root_allow_hint">If the manager says Not installed or Unsupported, Root is off in this start: tap Skip.</string>
+    <string name="check_build_root_manager_reinstall">Delete and reinstall the KernelSU manager</string>
+    <string name="check_build_root_manager_reinstall_desc">Without the manager, the apps it allowed keep root; the official manager installed by hand works again</string>
+    <string name="build_root_manager_uninstall_prompt">Uninstall the KernelSU manager from Android’s home screen: touch and hold its icon, open App info, tap Uninstall and confirm. The step ends by itself once it is gone; otherwise tap Done.</string>
+    <string name="build_root_manager_install_prompt">Now install the official KernelSU manager by hand: in DuckDuckGo open github.com/tiann/KernelSU/releases/tag/v3.3.1, download KernelSU_v3.3.1_32680-release.apk and install it (allow DuckDuckGo to install apps if Android asks). The step ends by itself once it is installed; otherwise tap Done.</string>
+    <string name="build_root_manager_install_hint">Use version 3.3.1: a later version may need a newer KernelSU kernel than this build has. Tap Skip to leave the manager uninstalled.</string>
+    <string name="build_root_manager_working_question">Open the KernelSU manager you installed. Does its home screen say Working?</string>
     <string name="check_build_seed_uninstall">Uninstall DuckDuckGo</string>
     <string name="check_build_seed_uninstall_desc">DuckDuckGo uninstalls from the home screen like any app</string>
     <string name="build_seed_uninstall_prompt">Uninstall DuckDuckGo from Android’s home screen: touch and hold its icon, open App info, tap Uninstall and confirm. The step ends by itself once DuckDuckGo is gone; otherwise tap Done.</string>

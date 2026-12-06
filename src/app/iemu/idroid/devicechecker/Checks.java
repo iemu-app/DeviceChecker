@@ -85,6 +85,7 @@ public final class Checks {
                 new BuildModeChecks.VpnMode(),
                 new BuildModeChecks.VpnConsentInVpnMode(),
                 new BuildModeChecks.RootOn(),
+                new SeedChecks.ManagerReinstall(),
                 new SeedChecks.Uninstall(),
                 new SeedChecks.StaysGone(),
                 new BuildModeChecks.NoNetwork(),

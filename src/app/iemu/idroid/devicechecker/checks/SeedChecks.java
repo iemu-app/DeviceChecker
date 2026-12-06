@@ -18,6 +18,8 @@ import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.core.Section;
 import app.iemu.idroid.devicechecker.core.Status;
 import app.iemu.idroid.devicechecker.guide.BootState;
+import app.iemu.idroid.devicechecker.guide.RootProbe;
+import app.iemu.idroid.devicechecker.util.Shell;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,11 +68,17 @@ public final class SeedChecks {
     /** Waits for the person while polling DuckDuckGo; the prompt ends by itself once it is (un)installed as wanted. */
     private static Answer awaitDuckDuckGo(Context context, Reporter reporter, Prompt prompt, boolean wantInstalled)
             throws InterruptedException {
+        return awaitPackage(context, reporter, prompt, DUCKDUCKGO, wantInstalled);
+    }
+
+    /** Waits for the person while polling a package; the prompt ends by itself once it is (un)installed as wanted. */
+    private static Answer awaitPackage(Context context, Reporter reporter, Prompt prompt, String packageName,
+            boolean wantInstalled) throws InterruptedException {
         PromptHandle handle = reporter.show(prompt);
         try {
             Answer answer;
             while ((answer = handle.await(1000)) == null) {
-                if ((installed(context, DUCKDUCKGO) != null) == wantInstalled) {
+                if ((installed(context, packageName) != null) == wantInstalled) {
                     handle.complete(Answer.EVENT);
                     return Answer.EVENT;
                 }
@@ -81,7 +89,11 @@ public final class SeedChecks {
         }
     }
 
-    /** DuckDuckGo, DeviceChecker and the KernelSU manager are user apps in the folders the host placed. */
+    /**
+     * DuckDuckGo and DeviceChecker are user apps in the folders the host
+     * placed. The KernelSU manager is placed only at the first start with Root
+     * on, so it is reported but not required.
+     */
     public static final class Installed extends Check {
         public Installed() {
             super("build_seeds", Section.BUILD, R.string.check_build_seeds, R.string.check_build_seeds_desc,
@@ -94,8 +106,11 @@ public final class SeedChecks {
             String[][] seeds = {
                     {DUCKDUCKGO, "DuckDuckGo", "duckduckgo"},
                     {context.getPackageName(), "DeviceChecker", "devicechecker"},
-                    {BootState.MANAGER, "The KernelSU manager", "kernelsu_manager"},
             };
+            ApplicationInfo manager = installed(context, BootState.MANAGER);
+            b.metric("kernelsu_manager", describe(manager));
+            b.line("The KernelSU manager (%s): %s", BootState.MANAGER,
+                    manager == null ? "not installed (placed at the first start with Root on)" : describe(manager));
             List<String> problems = new ArrayList<>();
             int seeded = 0;
             for (String[] seed : seeds) {
@@ -114,7 +129,70 @@ public final class SeedChecks {
             }
             b.key(seeded + "/" + seeds.length + " seeded");
             if (!problems.isEmpty()) return b.fail(String.join("; ", problems));
-            return b.pass("DuckDuckGo, DeviceChecker and the KernelSU manager are user apps in the folders the host placed them in");
+            return b.pass("DuckDuckGo and DeviceChecker are user apps in the folders the host placed them in");
+        }
+    }
+
+    /**
+     * The KernelSU manager belongs to the person after the first start with
+     * Root on: deleted, it is gone while the apps it allowed keep root; the
+     * official manager from KernelSU's website, installed by hand, works again.
+     */
+    public static final class ManagerReinstall extends Check {
+        public ManagerReinstall() {
+            super("build_root_manager_reinstall", Section.BUILD, R.string.check_build_root_manager_reinstall,
+                    R.string.check_build_root_manager_reinstall_desc, Kind.INTERACTIVE);
+        }
+
+        @Override
+        public Result run(Context context, Reporter reporter, CancellationSignal signal) throws Exception {
+            Result.Builder b = Result.builder();
+            Shell.Outcome before = RootProbe.su(context);
+            BootState.Root root = BootState.root(context, Session.get(context).store(), before);
+            b.metric("root", root.report);
+            if (!BootState.gaveRoot(before)) {
+                return b.skip("Needs Root on with DeviceChecker allowed in the KernelSU manager (the step before)");
+            }
+            ApplicationInfo manager = installed(context, BootState.MANAGER);
+            b.metric("manager_before", describe(manager));
+            if (manager != null) {
+                Answer answer = awaitPackage(context, reporter,
+                        Prompt.action(context.getString(R.string.build_root_manager_uninstall_prompt),
+                                R.string.answer_done).build(),
+                        BootState.MANAGER, false);
+                if (installed(context, BootState.MANAGER) != null) {
+                    if (answer == Answer.SKIP) return b.skip("Skipped by the person");
+                    return b.fail("The KernelSU manager is still installed after the person uninstalled it");
+                }
+            }
+            Shell.Outcome without = RootProbe.su(context);
+            boolean kept = BootState.gaveRoot(without);
+            b.metric("su_without_manager", kept ? "root" : "no root");
+            if (!kept) return b.fail("su stopped giving DeviceChecker root once the KernelSU manager was uninstalled");
+            Answer installedAnswer = awaitPackage(context, reporter,
+                    Prompt.action(context.getString(R.string.build_root_manager_install_prompt), R.string.answer_done)
+                            .hint(context.getString(R.string.build_root_manager_install_hint)).build(),
+                    BootState.MANAGER, true);
+            manager = installed(context, BootState.MANAGER);
+            b.metric("manager_after", describe(manager));
+            if (manager == null) {
+                if (installedAnswer == Answer.SKIP) {
+                    return b.skip("Skipped by the person after the manager was uninstalled; apps it allowed kept root");
+                }
+                return b.fail("The KernelSU manager is not installed after the person installed it");
+            }
+            if (seedApk(BootState.MANAGER).equals(manager.sourceDir)) {
+                return b.fail("The KernelSU manager is back in the seed folder: the host placed it, not the person");
+            }
+            Answer working = reporter.ask(Prompt.question(context.getString(R.string.build_root_manager_working_question))
+                    .build());
+            b.metric("working_answer", working.name().toLowerCase(java.util.Locale.ROOT));
+            if (working == Answer.SKIP) return b.skip("Skipped by the person");
+            if (working == Answer.NO) {
+                b.metric("note", Note.ask(reporter));
+                return b.fail("The official KernelSU manager installed by hand does not say Working");
+            }
+            return b.pass("Without the manager the apps it allowed kept root, and the official manager installed by hand says Working");
         }
     }
 

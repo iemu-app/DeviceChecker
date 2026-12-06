@@ -16,8 +16,11 @@ import org.json.JSONObject;
  * shows it, and the end of the boot BootReceiver recorded.
  */
 public final class BootState {
-    /** The KernelSU manager, an ordinary app whether Root is on or off. */
-    public static final String MANAGER = "com.resukisu.resukisu";
+    /**
+     * The official KernelSU manager, an ordinary app the host places at the
+     * first start with Root on; the person may delete it or install it again.
+     */
+    public static final String MANAGER = "me.weishu.kernelsu";
     private static final String NET_MODE = "ro.boot.kernarium.net_mode";
 
     /**

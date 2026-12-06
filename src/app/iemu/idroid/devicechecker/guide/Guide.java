@@ -33,7 +33,7 @@ import java.util.Map;
  */
 public final class Guide {
     /** The build this plan tests, in the copied results. */
-    public static final String ROUND = "r96";
+    public static final String ROUND = "r97";
 
     private static final Needs STANDARD = new Needs("host", null, false);
     private static final Needs VPN_AND_ROOT = new Needs("tproxy", Boolean.TRUE, true);
@@ -53,7 +53,7 @@ public final class Guide {
         // and the first with Root on. DuckDuckGo, the browser the steps before
         // use, goes last, before the next restart.
         for (String id : new String[] {"build_boot", "build_root_first_start", "build_vpn_mode",
-                "build_vpn_consent_vpn", "build_root_on", "build_seed_uninstall"}) {
+                "build_vpn_consent_vpn", "build_root_on", "build_root_manager_reinstall", "build_seed_uninstall"}) {
             STEPS.put(id, VPN_AND_ROOT);
         }
         // Another restart: no network and Root off; DuckDuckGo must still be gone.

@@ -42,7 +42,7 @@
         <!-- The release's seeds the This build checks look up: DuckDuckGo
              and the KernelSU manager. -->
         <package android:name="com.duckduckgo.mobile.android" />
-        <package android:name="com.resukisu.resukisu" />
+        <package android:name="me.weishu.kernelsu" />
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
