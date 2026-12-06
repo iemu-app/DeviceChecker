@@ -39,10 +39,6 @@
         <package android:name="com.google.android.gms" />
         <package android:name="com.android.vending" />
         <package android:name="app.iemu.idroid.host" />
-        <!-- The release's seeds the This build checks look up: DuckDuckGo
-             and the KernelSU manager. -->
-        <package android:name="com.duckduckgo.mobile.android" />
-        <package android:name="me.weishu.kernelsu" />
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
@@ -126,16 +122,6 @@
             android:authorities="app.iemu.idroid.devicechecker.capture"
             android:exported="false"
             android:grantUriPermissions="true" />
-
-        <!-- su for the Root steps and for telling Root on from off, in a
-             process of its own started anew for each su: KernelSU applies the
-             manager's allow only to processes started after it
-             (guide.RootProbe). -->
-        <provider
-            android:name=".guide.RootProbe"
-            android:authorities="app.iemu.idroid.devicechecker.rootprobe"
-            android:exported="false"
-            android:process=":su" />
 
         <!-- When a boot ended, for the guided run's boot time. Disabled here:
              Guide enables it while a guided run is under way, so no other

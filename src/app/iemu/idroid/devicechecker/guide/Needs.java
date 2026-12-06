@@ -10,14 +10,11 @@ package app.iemu.idroid.devicechecker.guide;
 public final class Needs {
     /** ro.boot.kernarium.net_mode: host, tproxy or null; null when any mode will do. */
     public final String netMode;
-    /** The Root switch: TRUE on, FALSE off, null either. */
-    public final Boolean root;
     /** A boot whose end DeviceChecker recorded after the guided run began. */
     public final boolean freshBoot;
 
-    public Needs(String netMode, Boolean root, boolean freshBoot) {
+    public Needs(String netMode, boolean freshBoot) {
         this.netMode = netMode;
-        this.root = root;
         this.freshBoot = freshBoot;
     }
 }

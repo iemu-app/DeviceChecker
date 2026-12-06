@@ -24,19 +24,10 @@ needs it starts, and a denied permission skips that check.
 **This build** section plus some of the other checks) one step after
 another and goes on from the first step without a result since the guided
 test began. The steps are grouped by the iDroid settings they need (the
-network mode in `ro.boot.kernarium.net_mode`, Root, a boot recorded during
+network mode in `ro.boot.kernarium.net_mode` and a boot recorded during
 the test): before a group the boot does not suit, it says what to change,
 and the person restarts the virtual machine and taps **Continue guided
 test**, or skips the group.
-
-Root is a kernel parameter no app can read, and KernelSU's su answers
-DeviceChecker only after the person allows it in the KernelSU manager, so
-`guide/BootState.java` reads Root from `su -c id` in a freshly started
-process (`guide/RootProbe.java`): on when it gives uid 0, off when it fails
-although su gave DeviceChecker root before (recorded at the first root
-shell, kept when results are cleared), unknown otherwise. Before a group
-whose Root setting is unknown the person says whether this start has it,
-and the group's Root steps check it.
 
 While a guided test is under way a boot-completed receiver records when
 each boot ended and its settings (the boot time step); it is disabled
@@ -66,13 +57,11 @@ Android's consent screen then grants the capture without showing itself
 (`adb shell appops reset app.iemu.idroid.devicechecker` undoes it).
 
 `auto` runs the automatic checks, which need no person at all:
-`build_seeds`, `build_boot`, `build_seed_gone`, `build_no_network`,
-`build_standard_again`,
+`build_boot`, `build_no_network`, `build_standard_again`,
 `system`, `cpu`, `memory`, `storage`, `gpu`, `ui`, `decode_h264`, `decode_hevc`,
 `video_playback`, `encode_h264`, `codecs`, `aac`, `clearkey`, `location`,
-`spell_checker`, `network`, `vpn_consent`. Every `build_` one but
-`build_seeds` skips without the recorded boot, setting or earlier guided step
-it needs. `ui` and `video_playback` need
+`spell_checker`, `network`, `vpn_consent`. Every `build_` one skips without
+the recorded boot or network setting it needs. `ui` and `video_playback` need
 DeviceChecker on screen; `location` needs a location permission; `network`
 answers its optional "Run again" with Done; `vpn_consent` skips in tproxy mode; `spell_checker` fails while iDroid
 Emu's host services do not answer. A check's kind is `Kind` in its constructor.
