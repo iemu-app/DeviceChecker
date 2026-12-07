@@ -19,7 +19,10 @@ import app.iemu.idroid.devicechecker.util.Intents;
 
 import java.util.List;
 
-/** The image has no browser: a web link opens in Safari on the device. */
+/**
+ * A web link that iDroid's "iOS browser" takes opens in the device's default browser. The check sends the link
+ * to it by name: Android's own default browser may be another one (a browser app the person installed).
+ */
 public final class OpenLinkCheck extends Check {
     private static final String URL = "https://example.org/";
 
@@ -33,11 +36,11 @@ public final class OpenLinkCheck extends Check {
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(URL)).addCategory(Intent.CATEGORY_BROWSABLE);
         List<ResolveInfo> handlers = Intents.handlers(context, view);
         b.metric("url", URL).metric("handlers", Intents.describe(handlers));
-        if (handlers.isEmpty()) return b.fail("No app opens https links");
+        if (!Intents.prefer(view, handlers, Intents.BROWSER_PACKAGE)) return b.fail("iDroid's iOS browser does not open https links");
         Answer ready = reporter.ask(Prompt.action(context.getString(R.string.open_link_prompt), R.string.answer_start).build());
         if (ready != Answer.YES) return b.skip("Skipped by the person");
         reporter.startActivity(view);
         Answer answer = reporter.ask(Prompt.question(context.getString(R.string.open_link_question)).build());
-        return answered(answer, b, "Safari opened the link", "Safari did not open the link");
+        return answered(answer, b, "The device's browser opened the link", "The device's browser did not open the link");
     }
 }

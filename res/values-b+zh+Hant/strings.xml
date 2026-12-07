@@ -160,7 +160,7 @@
     <string name="check_voiceover">旁白（VoiceOver）</string>
     <string name="check_voiceover_desc">iOS 的旁白念出 Android 的畫面，在按鈕上點兩下會啟用它</string>
     <string name="check_open_link">開啟連結</string>
-    <string name="check_open_link_desc">網址以 Safari 打開</string>
+    <string name="check_open_link_desc">網址以 iPhone 的預設瀏覽器打開</string>
     <string name="check_share_out">分享到 iOS</string>
     <string name="check_share_out_desc">Android 的分享選單打開 iOS 分享面板</string>
     <string name="check_share_in">分享進 Android</string>
@@ -245,8 +245,8 @@
     <string name="voiceover_live">無障礙：%1$s · 橋接：%2$s · 旁白焦點：%3$s · 直接觸碰：%4$s</string>
     <string name="voiceover_question">旁白有念出按鈕上的文字「用旁白啟用我」嗎？</string>
     <string name="voiceover_question_hint">現在可以關閉旁白。旁白開著時，請在「是」或「否」上點兩下。</string>
-    <string name="open_link_prompt">Safari 會打開 example.org。關掉後回來。</string>
-    <string name="open_link_question">Safari 有打開 example.org 嗎？</string>
+    <string name="open_link_prompt">iPhone 的預設瀏覽器（沒在設定裡改過就是 Safari）會打開 example.org。關掉後回來。</string>
+    <string name="open_link_question">iPhone 的預設瀏覽器有打開 example.org 嗎？</string>
     <string name="share_out_prompt">iOS 分享面板會帶著一小段文字打開。看過後把它關掉。</string>
     <string name="share_out_chooser">分享一段測試文字</string>
     <string name="share_out_question">iOS 分享面板有出現，而且帶著文字「%1$s」嗎？</string>

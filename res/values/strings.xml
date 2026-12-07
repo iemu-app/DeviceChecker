@@ -167,7 +167,7 @@
     <string name="check_voiceover">VoiceOver</string>
     <string name="check_voiceover_desc">iOS’s VoiceOver reads Android’s screen, and its double tap activates a button</string>
     <string name="check_open_link">Open links</string>
-    <string name="check_open_link_desc">A web link opens in Safari</string>
+    <string name="check_open_link_desc">A web link opens in the iPhone\'s default browser</string>
     <string name="check_share_out">Share to iOS</string>
     <string name="check_share_out_desc">Android’s share sheet opens the iOS share sheet</string>
     <string name="check_share_in">Share into Android</string>
@@ -253,8 +253,8 @@
     <string name="voiceover_live">Accessibility: %1$s · bridge: %2$s · VoiceOver focus: %3$s · touched: %4$s</string>
     <string name="voiceover_question">Did VoiceOver read the button’s label, “Activate me with VoiceOver”?</string>
     <string name="voiceover_question_hint">You can turn VoiceOver off now. While it is on, double-tap Yes or No.</string>
-    <string name="open_link_prompt">Safari opens example.org. Close it and come back.</string>
-    <string name="open_link_question">Did Safari open example.org?</string>
+    <string name="open_link_prompt">The iPhone\'s default browser (Safari unless you chose another in Settings) opens example.org. Close it and come back.</string>
+    <string name="open_link_question">Did the iPhone\'s default browser open example.org?</string>
     <string name="share_out_prompt">The iOS share sheet opens with a short text. Look at it, then close it.</string>
     <string name="share_out_chooser">Share a test text</string>
     <string name="share_out_question">Did the iOS share sheet appear with the text “%1$s”?</string>
