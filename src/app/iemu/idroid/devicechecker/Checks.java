@@ -30,6 +30,7 @@ import app.iemu.idroid.devicechecker.checks.NetworkCheck;
 import app.iemu.idroid.devicechecker.checks.NetworkMeteredCheck;
 import app.iemu.idroid.devicechecker.checks.NotificationCheck;
 import app.iemu.idroid.devicechecker.checks.NowPlayingCheck;
+import app.iemu.idroid.devicechecker.checks.NowPlayingTimelineCheck;
 import app.iemu.idroid.devicechecker.checks.PictureInPictureCheck;
 import app.iemu.idroid.devicechecker.checks.OpenLinkCheck;
 import app.iemu.idroid.devicechecker.checks.PhotoExportCheck;
@@ -126,6 +127,7 @@ public final class Checks {
                 new ShareInCheck(),
                 new NotificationCheck(),
                 new NowPlayingCheck(),
+                new NowPlayingTimelineCheck(),
                 new PictureInPictureCheck(),
                 new WebViewCheck(),
                 new WebViewRegionCheck(),

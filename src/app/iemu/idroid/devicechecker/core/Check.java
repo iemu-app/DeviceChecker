@@ -50,6 +50,14 @@ public abstract class Check {
         return mKind;
     }
 
+    /**
+     * Whether "auto" and "all" run it. False for a check that is started by
+     * its id only, as a test player for a host-side regression test is.
+     */
+    public boolean inBatch() {
+        return true;
+    }
+
     /** Whether the person judges the result. */
     public final boolean manual() {
         return mKind == Kind.MANUAL;

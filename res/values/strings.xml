@@ -102,6 +102,8 @@
     <string name="check_video_layer">Video shown by iOS</string>
     <string name="check_now_playing">Now Playing</string>
     <string name="check_now_playing_desc">A soft tone under a media session: the iPhone\'s Control Center shows it, and pausing and playing it there reach it</string>
+    <string name="check_now_playing_timeline">Now Playing session test</string>
+    <string name="check_now_playing_timeline_desc">The test player of the host\'s Now Playing test: a media session that is active before it plays. Started by its id only</string>
     <string name="now_playing_title">iDroid test tone</string>
     <string name="check_picture_in_picture">Picture in picture</string>
     <string name="check_picture_in_picture_desc">The H.264 sample under a playing media session keeps playing in a floating window while iDroid is out of the foreground</string>

@@ -65,6 +65,12 @@ the recorded boot or network setting it needs. `ui` and `video_playback` need
 DeviceChecker on screen; `location` needs a location permission; `network`
 answers its optional "Run again" with Done; `vpn_consent` skips in tproxy mode; `spell_checker` fails while iDroid
 Emu's host services do not answer. A check's kind is `Kind` in its constructor.
+The check `now_playing_timeline` runs only when named: it is the player of
+Andarium's `NowPlayingGuestTests` (a media session active with no playback
+state for 2 s, buffering for 1 s, then playing, which takes pause, play, seek,
+next and stop from the host and logs them as `CONTROL <name>`), and neither
+`auto` nor `all` starts it. The interactive Now Playing check starts its
+session the same way.
 `all` also runs the interactive and manual checks up to their first prompt, so
 it may vibrate, post a notification or set the clipboard before they end as
 SKIP.
