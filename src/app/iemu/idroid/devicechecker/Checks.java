@@ -12,6 +12,7 @@ import app.iemu.idroid.devicechecker.checks.ClearKeyCheck;
 import app.iemu.idroid.devicechecker.checks.ClipboardFromIosCheck;
 import app.iemu.idroid.devicechecker.checks.ClipboardToIosCheck;
 import app.iemu.idroid.devicechecker.checks.CodecsCheck;
+import app.iemu.idroid.devicechecker.checks.ControlCenterAudioCheck;
 import app.iemu.idroid.devicechecker.checks.CpuCheck;
 import app.iemu.idroid.devicechecker.checks.FilesCheck;
 import app.iemu.idroid.devicechecker.checks.GpuCheck;
@@ -103,6 +104,7 @@ public final class Checks {
                 new ClearKeyCheck(),
                 // Audio & sensors
                 new SpeakerCheck(),
+                new ControlCenterAudioCheck(),
                 new MicrophoneCheck(),
                 new VibrationCheck(),
                 new SensorsCheck(),

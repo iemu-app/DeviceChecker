@@ -132,6 +132,8 @@
     <string name="check_clearkey_desc">Decrypts and decodes an encrypted H.264 video</string>
     <string name="check_speaker">Speaker</string>
     <string name="check_speaker_desc">Plays a short tone; you say whether you heard it</string>
+    <string name="check_cc_audio">Sound under Control Center</string>
+    <string name="check_cc_audio_desc">Plays a steady tone while you open Control Center for 30 s; counts underruns and breaks</string>
     <string name="check_microphone">Microphone</string>
     <string name="check_microphone_desc">Records 3 s while you speak and measures the level</string>
     <string name="check_vibration">Vibration and haptics</string>
@@ -215,6 +217,13 @@
     <string name="speaker_playing">Playing a 1 s tone…</string>
     <string name="speaker_question">Did you hear a short tone?</string>
     <string name="speaker_volume_zero">Media volume is at zero: turn it up and tap Again.</string>
+    <string name="cc_audio_ready">This check plays a steady tone for about 40 seconds. Turn the media volume up and tap Start.</string>
+    <string name="cc_audio_volume_zero">Media volume is at zero: turn it up first.</string>
+    <string name="cc_audio_playing">Playing a steady tone…</string>
+    <string name="cc_audio_prompt">Now pull down Control Center on the iPhone and leave it open for about 30 seconds while you listen. Then close it and tap I’m back.</string>
+    <string name="cc_audio_too_soon">Only %1$s so far. Keep Control Center open for about 30 seconds.</string>
+    <string name="cc_audio_live">%1$s · %2$d underruns · longest stall %3$s</string>
+    <string name="cc_audio_question">Did the tone play without a break the whole time, also while Control Center was open?</string>
     <string name="mic_prompt">Tap Start, then speak or clap for 3 seconds. The Microphone switch in iDroid Emu must be on.</string>
     <string name="mic_recording">Recording: speak now.</string>
     <string name="mic_live">%1$d s left · level %2$s dBFS</string>
