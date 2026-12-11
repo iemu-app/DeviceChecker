@@ -123,6 +123,8 @@
     <string name="check_clearkey_desc">解密並解碼一段加密的 H.264 影片</string>
     <string name="check_speaker">喇叭</string>
     <string name="check_speaker_desc">播放一段短音，由你回答是否聽到</string>
+    <string name="check_cc_audio">控制中心下的聲音</string>
+    <string name="check_cc_audio_desc">你打開控制中心 30 秒時持續播放音調，計算緩衝不足與中斷</string>
     <string name="check_microphone">麥克風</string>
     <string name="check_microphone_desc">你說話時錄 3 秒並量測音量</string>
     <string name="check_vibration">震動與觸覺回饋</string>
@@ -205,6 +207,13 @@
     <string name="speaker_playing">播放 1 秒的音調…</string>
     <string name="speaker_question">有聽到一段短音嗎？</string>
     <string name="speaker_volume_zero">媒體音量是 0：請調高後按「再一次」。</string>
+    <string name="cc_audio_ready">這項檢查會持續播放音調約 40 秒。請調高媒體音量，然後按「開始」。</string>
+    <string name="cc_audio_volume_zero">媒體音量是 0：請先調高。</string>
+    <string name="cc_audio_playing">正在播放持續的音調…</string>
+    <string name="cc_audio_prompt">現在在 iPhone 上拉下控制中心，讓它保持打開約 30 秒，同時聽著音調。然後關閉控制中心，按「我回來了」。</string>
+    <string name="cc_audio_too_soon">目前只過了 %1$s。請讓控制中心保持打開約 30 秒。</string>
+    <string name="cc_audio_live">%1$s · 緩衝不足 %2$d 次 · 最長停頓 %3$s</string>
+    <string name="cc_audio_question">音調是否一直沒有中斷，包括控制中心打開的時候？</string>
     <string name="mic_prompt">按「開始」後說話或拍手 3 秒。iDroid Emu 的「麥克風」開關必須打開。</string>
     <string name="mic_recording">錄音中：請說話。</string>
     <string name="mic_live">剩 %1$d 秒 · 音量 %2$s dBFS</string>
