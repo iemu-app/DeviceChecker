@@ -104,10 +104,12 @@
     <string name="check_now_playing_desc">A soft tone under a media session: the iPhone\'s Control Center shows it, and pausing and playing it there reach it</string>
     <string name="now_playing_title">iDroid test tone</string>
     <string name="check_picture_in_picture">Picture in picture</string>
-    <string name="check_picture_in_picture_desc">The H.264 sample under a playing media session keeps playing in a floating window while iDroid is out of the foreground</string>
+    <string name="check_picture_in_picture_desc">Android keeps running and drawing in the floating window of its whole display while iDroid is out of the foreground, with a silent video and then one with sound</string>
     <string name="picture_in_picture_title">iDroid picture in picture test</string>
-    <string name="picture_in_picture_prompt">The sample is playing. Go to the iPhone\'s home screen: the video should move into a floating window and keep playing. After about ten seconds, tap the window\'s button to return to iDroid.</string>
-    <string name="picture_in_picture_question">Did the floating window show the video playing the whole time, the right way up?</string>
+    <string name="picture_in_picture_prompt">The sample plays without sound. Go to the iPhone\'s home screen: Android\'s whole screen should move into a floating window and keep moving. Stay away for at least two minutes, then tap the window and its button to return to iDroid.</string>
+    <string name="picture_in_picture_question">Did the floating window show Android\'s screen with the video moving the whole time, both times, the right way up?</string>
+    <string name="picture_in_picture_live">In the window for %1$d s, %2$d frames shown</string>
+    <string name="picture_in_picture_prompt_sound">Now the sample plays with a tone. Go to the home screen again for at least two minutes: the window should keep moving and the tone keep playing. Then return to iDroid.</string>
     <string name="now_playing_pause">A soft tone is playing. On the iPhone, open Control Center or the lock screen, find \"iDroid test tone\" from DeviceChecker, and press pause there.</string>
     <string name="now_playing_play">Paused. Now press play there.</string>
     <string name="now_playing_shown">Did Now Playing show \"iDroid test tone\", DeviceChecker and a blue picture with a yellow box?</string>

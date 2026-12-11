@@ -140,7 +140,6 @@ Y=81 U=90 V=240.
 
 ## Not covered
 
-- Picture in Picture: not implemented in iDroid yet.
 - Background audio and Now Playing: not implemented; iOS suspends the guest
   while iDroid Emu is in the background (the background check reports how long).
 - Camera2: the image has no camera HAL, so the camera checks use the capture

@@ -129,7 +129,7 @@ public final class NowPlayingCheck extends Check {
     }
 
     /** A second of a soft 440 Hz tone, looped. */
-    private static AudioTrack tone() {
+    static AudioTrack tone() {
         short[] samples = new short[RATE];
         for (int i = 0; i < samples.length; ++i)
             samples[i] = (short) (Math.sin(2 * Math.PI * 440 * i / RATE) * 1200);

@@ -46,7 +46,8 @@ public final class Guide {
         // With the usual settings: what needs only the person and iOS.
         for (String id : new String[] {"build_look", "build_keyboard_delete", "build_side_keys",
                 "spell_checker", "voiceover", "build_voiceover_apps", "screen_capture", "build_captures",
-                "build_daily_use", "build_arm32", "network", "network_metered", "build_cellular", "vpn_consent"}) {
+                "build_daily_use", "build_arm32", "picture_in_picture", "network", "network_metered",
+                "build_cellular", "vpn_consent"}) {
             STEPS.put(id, STANDARD);
         }
         // One restart: VPN compatible; its boot is the timed one.
