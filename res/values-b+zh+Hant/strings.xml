@@ -95,6 +95,8 @@
     <string name="check_video_layer">iOS 顯示的影片</string>
     <string name="check_now_playing">正在播放</string>
     <string name="check_now_playing_desc">在 media session 下播放輕柔的音調：iPhone 的控制中心顯示它，在那裡暫停、播放都會傳到它</string>
+    <string name="check_now_playing_timeline">正在播放時序測試</string>
+    <string name="check_now_playing_timeline_desc">主機「正在播放」測試的播放器：先啟用、之後才播放的 media session。只能用 id 啟動</string>
     <string name="now_playing_title">iDroid 測試音</string>
     <string name="check_picture_in_picture">子母畫面</string>
     <string name="check_picture_in_picture_desc">在播放中的 media session 下播放 H.264 範例，iDroid 離開前景時影片在浮動視窗繼續播放</string>

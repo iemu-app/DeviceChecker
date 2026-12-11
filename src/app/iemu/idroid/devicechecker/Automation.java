@@ -36,9 +36,14 @@ final class Automation {
     static List<Session.Entry> resolve(List<Session.Entry> entries, String spec) {
         List<Session.Entry> queue = new ArrayList<>();
         String trimmed = spec.trim();
-        if (trimmed.equals("all")) return new ArrayList<>(entries);
+        if (trimmed.equals("all")) {
+            for (Session.Entry entry : entries) if (entry.check.inBatch()) queue.add(entry);
+            return queue;
+        }
         if (trimmed.equals("auto")) {
-            for (Session.Entry entry : entries) if (entry.check.kind() == Kind.AUTOMATIC) queue.add(entry);
+            for (Session.Entry entry : entries) {
+                if (entry.check.kind() == Kind.AUTOMATIC && entry.check.inBatch()) queue.add(entry);
+            }
             return queue;
         }
         for (String id : trimmed.split(",")) {

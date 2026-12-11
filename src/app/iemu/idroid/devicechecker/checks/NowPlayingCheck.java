@@ -36,6 +36,8 @@ import app.iemu.idroid.devicechecker.core.Section;
 public final class NowPlayingCheck extends Check {
     private static final long WAIT_MS = 120_000;
     private static final int RATE = 48000;
+    /** How long the session stays without a playback state after it is activated. */
+    static final long ACTIVATE_DELAY_MS = 2000;
 
     public NowPlayingCheck() {
         super("now_playing", Section.IOS, R.string.check_now_playing, R.string.check_now_playing_desc,
@@ -83,7 +85,13 @@ public final class NowPlayingCheck extends Check {
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, "DeviceChecker")
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, 600_000)
                     .putBitmap(MediaMetadata.METADATA_KEY_ART, artwork()).build());
+            // As Media3 does: active while it has no playback state, then
+            // buffering, then playing. iDroid must follow it all the way.
             session.setActive(true);
+            reporter.sleep(ACTIVATE_DELAY_MS);
+            state(session, PlaybackState.STATE_BUFFERING, 0, SystemClock.elapsedRealtime());
+            reporter.sleep(1000);
+            since[0] = SystemClock.elapsedRealtime();
             track.play();
             state(session, true, 0, since[0]);
 
@@ -122,14 +130,19 @@ public final class NowPlayingCheck extends Check {
     }
 
     private static void state(MediaSession session, boolean playing, long position, long since) {
+        state(session, playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, position, since);
+    }
+
+    static void state(MediaSession session, int state, long position, long since) {
         session.setPlaybackState(new PlaybackState.Builder()
-                .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE)
-                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, position,
-                        playing ? 1f : 0f, since).build());
+                .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                        | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_SKIP_TO_NEXT
+                        | PlaybackState.ACTION_STOP)
+                .setState(state, position, state == PlaybackState.STATE_PLAYING ? 1f : 0f, since).build());
     }
 
     /** A second of a soft 440 Hz tone, looped. */
-    private static AudioTrack tone() {
+    static AudioTrack tone() {
         short[] samples = new short[RATE];
         for (int i = 0; i < samples.length; ++i)
             samples[i] = (short) (Math.sin(2 * Math.PI * 440 * i / RATE) * 1200);
@@ -145,7 +158,7 @@ public final class NowPlayingCheck extends Check {
     }
 
     /** The video sample's colors: a blue square with a yellow box near its top left. */
-    private static Bitmap artwork() {
+    static Bitmap artwork() {
         Bitmap art = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(art);
         canvas.drawColor(Color.rgb(0x2D, 0x5F, 0xA0));
