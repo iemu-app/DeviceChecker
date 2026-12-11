@@ -33,7 +33,7 @@ import java.util.Map;
  */
 public final class Guide {
     /** The build this plan tests, in the copied results. */
-    public static final String ROUND = "r97";
+    public static final String ROUND = "r101";
 
     private static final Needs STANDARD = new Needs("host", false);
     private static final Needs VPN_COMPATIBLE = new Needs("tproxy", true);
@@ -44,10 +44,8 @@ public final class Guide {
 
     static {
         // With the usual settings: what needs only the person and iOS.
-        for (String id : new String[] {"build_look", "build_keyboard_delete", "build_side_keys",
-                "spell_checker", "voiceover", "build_voiceover_apps", "screen_capture", "build_captures",
-                "build_daily_use", "build_arm32", "picture_in_picture", "network", "network_metered",
-                "build_cellular", "vpn_consent"}) {
+        for (String id : new String[] {"now_playing", "audio_control_center", "picture_in_picture",
+                "build_cards", "build_files_sync", "open_link", "build_daily_use", "network"}) {
             STEPS.put(id, STANDARD);
         }
         // One restart: VPN compatible; its boot is the timed one.

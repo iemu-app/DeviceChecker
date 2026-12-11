@@ -349,6 +349,13 @@
     <string name="check_build_cellular_desc">Android over cellular data, back on Wi-Fi, and after Airplane Mode</string>
     <string name="build_cellular_question">Turn the iPhone’s Wi-Fi off and use cellular data (or a Personal Hotspot): do web pages load in Android, and does Android treat it as metered? Then turn Wi-Fi back on, and once turn Airplane Mode on for 5 seconds and off. Did the connection come back each time?</string>
     <string name="build_cellular_hint">Skip this if this device has no cellular data.</string>
+    <string name="check_build_cards">Cards and the swipe to iOS</string>
+    <string name="check_build_cards_desc">The app keeps running under the cards, and a second swipe reaches iOS</string>
+    <string name="build_cards_question">In an Android app that plays a video, swipe up slowly from the bottom: the cards open and the video keeps playing. Tap beside the cards: Android’s Home shows. Open the cards again and swipe up from the bottom once more: iOS’s own app switcher or Home Screen shows. Did each step do that?</string>
+    <string name="check_build_files_sync">Files app and Android</string>
+    <string name="check_build_files_sync_desc">A change made in the iOS Files app shows in Android at once</string>
+    <string name="build_files_sync_question">In the iOS Files app, open On My iPhone › iDroid Emu. Rename a picture or a text file, and replace another one (for example, save over it from another app). In Android, open the same folder in an app that lists files: do the new name and the new content show at once, without restarting anything?</string>
+    <string name="build_files_sync_hint">Shared storage must be in the Files app for this; skip it otherwise.</string>
     <string name="check_build_boot">Boot time</string>
     <string name="check_build_boot_desc">How long Android took to start in the last restart of the guided test</string>
     <string name="check_build_vpn_mode">VPN compatible network</string>

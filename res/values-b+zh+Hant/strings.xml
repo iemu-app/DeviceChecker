@@ -341,6 +341,13 @@
     <string name="check_build_cellular_desc">Android 用行動網路、切回 Wi‑Fi、飛航模式之後</string>
     <string name="build_cellular_question">把 iPhone 的 Wi‑Fi 關掉，只用行動網路（或個人熱點）：Android 裡網頁能開、而且被當成計量付費網路嗎？再打開 Wi‑Fi，並把飛航模式打開 5 秒再關掉。每次網路都有恢復嗎？</string>
     <string name="build_cellular_hint">這台裝置沒有行動網路可以略過。</string>
+    <string name="check_build_cards">多工卡片與上滑回 iOS</string>
+    <string name="check_build_cards_desc">卡片底下 App 繼續執行，再上滑一次回到 iOS</string>
+    <string name="build_cards_question">在正在播影片的 Android App 裡，從底部慢慢上滑：卡片出現，影片繼續播。點卡片以外的地方：回到 Android 主畫面。再打開卡片，從底部再上滑一次：出現 iOS 自己的多工畫面或主畫面。每一步都是這樣嗎？</string>
+    <string name="check_build_files_sync">「檔案」App 與 Android</string>
+    <string name="check_build_files_sync_desc">在 iOS「檔案」App 的修改立刻出現在 Android</string>
+    <string name="build_files_sync_question">在 iOS 的「檔案」App 打開「我的 iPhone › iDroid Emu」。把一張圖片或一個文字檔改名，再取代另一個檔案（例如從別的 App 存檔覆蓋）。在 Android 裡用能列出檔案的 App 打開同一個資料夾：新名稱和新內容是不是馬上就出現，不用重開任何東西？</string>
+    <string name="build_files_sync_hint">共享儲存空間要放在「檔案」App 才適用，否則略過。</string>
     <string name="check_build_boot">開機時間</string>
     <string name="check_build_boot_desc">引導測試最近一次重開時 Android 開機花了多久</string>
     <string name="check_build_vpn_mode">支援VPN 網路</string>

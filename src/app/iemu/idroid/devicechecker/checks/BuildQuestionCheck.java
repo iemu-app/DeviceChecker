@@ -98,4 +98,19 @@ public final class BuildQuestionCheck extends Check {
                 "Cellular data, the switch back to Wi-Fi and Airplane Mode behave",
                 "Cellular data, the switch back or Airplane Mode went wrong");
     }
+
+    public static BuildQuestionCheck cards() {
+        return new BuildQuestionCheck("build_cards", R.string.check_build_cards, R.string.check_build_cards_desc,
+                R.string.build_cards_question, 0,
+                "The app runs under the cards, a tap beside goes Home and a second swipe reaches iOS",
+                "The cards or the swipe to iOS went wrong");
+    }
+
+    public static BuildQuestionCheck filesSync() {
+        return new BuildQuestionCheck("build_files_sync", R.string.check_build_files_sync,
+                R.string.check_build_files_sync_desc, R.string.build_files_sync_question,
+                R.string.build_files_sync_hint,
+                "A rename and a new content in the Files app show in Android at once",
+                "Android showed an old name or old content");
+    }
 }

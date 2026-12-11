@@ -80,6 +80,8 @@ public final class Checks {
                 BuildQuestionCheck.dailyUse(),
                 BuildQuestionCheck.arm32(),
                 BuildQuestionCheck.cellular(),
+                BuildQuestionCheck.cards(),
+                BuildQuestionCheck.filesSync(),
                 new BuildModeChecks.BootTime(),
                 new BuildModeChecks.VpnMode(),
                 new BuildModeChecks.VpnConsentInVpnMode(),
