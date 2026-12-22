@@ -20,7 +20,7 @@ import app.iemu.idroid.devicechecker.util.Intents;
 import java.util.List;
 
 /**
- * A web link that iDroid's "iOS browser" takes opens in the device's default browser. The check sends the link
+ * A web link that iDroid's "iOS browser" takes opens in Safari, in a sheet over iDroid. The check sends the link
  * to it by name: Android's own default browser may be another one (a browser app the person installed).
  */
 public final class OpenLinkCheck extends Check {
@@ -41,6 +41,6 @@ public final class OpenLinkCheck extends Check {
         if (ready != Answer.YES) return b.skip("Skipped by the person");
         reporter.startActivity(view);
         Answer answer = reporter.ask(Prompt.question(context.getString(R.string.open_link_question)).build());
-        return answered(answer, b, "The device's browser opened the link", "The device's browser did not open the link");
+        return answered(answer, b, "Safari opened the link over iDroid", "Safari did not open the link");
     }
 }

@@ -19,8 +19,6 @@ import app.iemu.idroid.devicechecker.core.Reporter;
 import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.core.ScreenTask;
 import app.iemu.idroid.devicechecker.core.Status;
-import app.iemu.idroid.devicechecker.guide.Guide;
-import app.iemu.idroid.devicechecker.guide.Needs;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -33,15 +31,14 @@ import java.util.concurrent.ExecutionException;
 /**
  * Runs checks one after another on its own thread and is their Reporter.
  * Stopping cancels the current check's signal and interrupts the thread, so a
- * check waiting on the person or the system stops at once. An automated run
- * (Automation) answers every prompt Skip at once and asks for no permission.
+ * check waiting on the person or the system stops at once. A run from adb
+ * (Automation) asks for no permission, and unless a computer drives it, every
+ * prompt is answered Skip at once.
  */
 final class Runner implements Reporter {
     private final Session mSession;
     private final List<Session.Entry> mQueue;
-    private final boolean mAutomated;
-    /** A guided run (Guide): it stops before a group the boot's settings do not suit. */
-    private final boolean mGuided;
+    private final Mode mMode;
     private final List<Result> mResults = new ArrayList<>();
     private final Thread mThread;
     /** Prompts automation answered for the current check. */
@@ -73,11 +70,20 @@ final class Runner implements Reporter {
         }
     };
 
-    Runner(Session session, List<Session.Entry> queue, boolean automated, boolean guided) {
+    /** Who a run's prompts are for. */
+    enum Mode {
+        /** The person at the screen, who started it. */
+        PERSON,
+        /** Nobody: every prompt is answered with Skip at once. */
+        AUTOMATED,
+        /** A computer over adb, which reads each prompt in the log and answers it (Automation). */
+        DRIVEN
+    }
+
+    Runner(Session session, List<Session.Entry> queue, Mode mode) {
         mSession = session;
         mQueue = new ArrayList<>(queue);
-        mAutomated = automated;
-        mGuided = guided;
+        mMode = mode;
         mThread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -109,8 +115,9 @@ final class Runner implements Reporter {
         return mQueue.size();
     }
 
+    /** Whether adb started the run and reads its end in the log. */
     boolean automated() {
-        return mAutomated;
+        return mMode != Mode.PERSON;
     }
 
     boolean wasCancelled() {
@@ -130,25 +137,9 @@ final class Runner implements Reporter {
 
     private void loop() {
         try {
-            Needs skipped = null;
             for (int i = 0; i < mQueue.size() && !mCancelled; i++) {
                 mIndex = i;
                 Session.Entry entry = mQueue.get(i);
-                if (mGuided) {
-                    Needs needs = Guide.needs(entry.check.id());
-                    if (needs != null && !Guide.fits(mSession.context(), mSession.store(), needs)) {
-                        if (needs != skipped) {
-                            if (askGroup(entry, needs) == Decision.STOP) break;
-                            skipped = needs;
-                        }
-                        mSession.record(entry.check.id(), Result.builder()
-                                .line(Guide.instructions(mSession.context(), needs).toString())
-                                .skip("Skipped by the person: this step needs other iDroid settings (this boot: "
-                                        + Guide.seen() + ")")
-                                .withTiming(0, System.currentTimeMillis()));
-                        continue;
-                    }
-                }
                 runOne(entry);
             }
         } finally {
@@ -191,7 +182,7 @@ final class Runner implements Reporter {
             if (!mCancelled) Automation.crashed(entry.check, t);
             result = mCancelled ? cancelled() : crashed(t);
         }
-        if (mAutomated && mAutoAnswers > 0 && result.status == Status.SKIP) {
+        if (mAutoAnswers > 0 && result.status == Status.SKIP) {
             result = result.withSummary("Needs a person: skipped by automation",
                     "Automation answered " + mAutoAnswers + " prompt(s) with Skip.");
         }
@@ -210,46 +201,6 @@ final class Runner implements Reporter {
         Automation.finished(entry.check, timed);
     }
 
-    /** What the person does about a group the boot does not suit. */
-    private enum Decision {
-        /** They restart with the group's settings (or the run was stopped): this run ends. */
-        STOP,
-        /** They skip the group. */
-        SKIP
-    }
-
-    /** Tells the person which iDroid settings the next group needs. */
-    private Decision askGroup(final Session.Entry entry, Needs needs) {
-        mCurrent = entry;
-        mSession.post(new Runnable() {
-            @Override
-            public void run() {
-                mSession.setStatus(entry, Status.WAITING);
-            }
-        });
-        Prompt prompt = Prompt.action(Guide.instructions(mSession.context(), needs), R.string.guide_later)
-                .skip(R.string.guide_skip_group).build();
-        Answer answer;
-        try {
-            answer = ask(prompt);
-        } catch (InterruptedException e) {
-            answer = null;
-        }
-        final Decision decision = mCancelled || answer == null ? Decision.STOP
-                : answer == Answer.SKIP ? Decision.SKIP : Decision.STOP;
-        mSession.post(new Runnable() {
-            @Override
-            public void run() {
-                mSession.endCheck();
-                if (decision == Decision.STOP) {
-                    mSession.setStatus(entry, entry.result == null ? Status.NOT_RUN : entry.result.status);
-                }
-            }
-        });
-        Thread.interrupted();
-        return decision;
-    }
-
     /** A SKIP result when none of the check's permissions is granted; null otherwise. */
     private Result permissionsDenied(String[] permissions) throws Exception {
         if (permissions.length == 0) return null;
@@ -262,7 +213,7 @@ final class Runner implements Reporter {
             names.append(names.length() == 0 ? "" : ", ").append(name);
         }
         result.metric("denied", names.toString());
-        if (mAutomated) {
+        if (automated()) {
             result.line("Automation asks for no permission; grant it first (adb shell pm grant app.iemu.idroid.devicechecker PERMISSION).");
             return result.skip("Permission not granted: " + names);
         }
@@ -307,7 +258,7 @@ final class Runner implements Reporter {
     @Override
     public PromptHandle show(Prompt prompt) {
         final PromptHandle handle = new PromptHandle(prompt, mPromptCallback);
-        if (mAutomated) {
+        if (mMode == Mode.AUTOMATED) {
             // Nobody is there to answer: the prompt ends before it is shown.
             mAutoAnswers++;
             handle.complete(Answer.SKIP);
@@ -318,6 +269,7 @@ final class Runner implements Reporter {
             @Override
             public void run() {
                 mSession.showPrompt(handle, entry);
+                if (mMode == Mode.DRIVEN) Automation.asked(entry.check, handle.prompt);
             }
         });
         return handle;
@@ -325,7 +277,7 @@ final class Runner implements Reporter {
 
     @Override
     public Answer askInDialog(final CharSequence question) throws Exception {
-        if (mAutomated) {
+        if (mMode == Mode.AUTOMATED) {
             mAutoAnswers++;
             return Answer.SKIP;
         }
@@ -348,7 +300,7 @@ final class Runner implements Reporter {
             }
         });
         try {
-            return get(answer);
+            return mMode == Mode.DRIVEN ? ask(Prompt.question(question).build()) : get(answer);
         } finally {
             mSession.post(new Runnable() {
                 @Override
@@ -426,7 +378,7 @@ final class Runner implements Reporter {
                 missing.add(permission);
             }
         }
-        if (!missing.isEmpty() && !mAutomated) {
+        if (!missing.isEmpty() && !automated()) {
             final CompletableFuture<ActivityResult> done = new CompletableFuture<>();
             onScreen(new ScreenTask<Void>() {
                 @Override

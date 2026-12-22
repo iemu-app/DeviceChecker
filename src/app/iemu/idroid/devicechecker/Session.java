@@ -153,11 +153,11 @@ public final class Session {
     }
 
     public void runAll() {
-        start(mEntries, false, false);
+        start(mEntries, Runner.Mode.PERSON);
     }
 
     public void run(Entry entry) {
-        start(Collections.singletonList(entry), false, false);
+        start(Collections.singletonList(entry), Runner.Mode.PERSON);
     }
 
     // The guided run (Guide).
@@ -165,16 +165,16 @@ public final class Session {
     /** Starts the guided run, or goes on from its first step without a result of this run. */
     public void runGuided() {
         if (mRunner != null) return;
-        if (Guide.startedAt(mStore) == 0) Guide.begin(mContext, mStore);
+        if (Guide.startedAt(mStore) == 0) Guide.begin(mStore);
         List<Entry> queue = guidedLeft();
         if (queue.isEmpty()) return;
-        start(queue, false, true);
+        start(queue, Runner.Mode.PERSON);
     }
 
     /** Begins the guided run again from its first step. */
     public void restartGuided() {
         if (mRunner != null) return;
-        Guide.begin(mContext, mStore);
+        Guide.begin(mStore);
         changed();
     }
 
@@ -207,22 +207,25 @@ public final class Session {
         return Guide.text(mContext, mStore, results, titles);
     }
 
-    /** An automated run from adb (Automation): the checks the spec names, optionally after clearing every result. */
-    public void automate(String spec, boolean clear) {
+    /**
+     * A run from adb (Automation): the checks the spec names, optionally after
+     * clearing every result. A driven run's prompts wait for adb's answers.
+     */
+    public void automate(String spec, boolean clear, boolean driven) {
         if (mRunner != null) {
             android.util.Log.e(Automation.TAG, "ERROR a run is in progress; ignored run=" + spec);
             return;
         }
         if (clear) clearResults();
-        start(Automation.resolve(mEntries, spec), true, false);
+        start(Automation.resolve(mEntries, spec), driven ? Runner.Mode.DRIVEN : Runner.Mode.AUTOMATED);
     }
 
-    private void start(List<Entry> queue, boolean automated, boolean guided) {
+    private void start(List<Entry> queue, Runner.Mode mode) {
         if (mRunner != null) return;
         mLongestPauseMs = 0;
         mHeartbeat = new Heartbeat();
         mHeartbeat.start();
-        mRunner = new Runner(this, queue, automated, guided);
+        mRunner = new Runner(this, queue, mode);
         mRunner.start();
         changed();
     }
@@ -237,8 +240,6 @@ public final class Session {
         if (mHeartbeat != null) mHeartbeat.finish();
         mHeartbeat = null;
         endCheck();
-        // Boots stop being recorded once the guided run has nothing left.
-        if (Guide.startedAt(mStore) != 0 && guidedLeft().isEmpty()) Guide.end(mContext);
         changed();
         if (runner.automated()) Automation.done(mContext, mEntries, runner.results(), runner.wasCancelled());
     }
@@ -284,7 +285,6 @@ public final class Session {
     public void clearResults() {
         if (mRunner != null) return;
         mStore.clear();
-        Guide.end(mContext);
         for (Entry entry : mEntries) {
             entry.result = null;
             entry.status = Status.NOT_RUN;
@@ -375,7 +375,12 @@ public final class Session {
         if (entry != null && entry.status == Status.WAITING) setStatus(entry, Status.RUNNING);
     }
 
-    /** A prompt button was tapped. */
+    /** Whether a prompt is open. */
+    public boolean asking() {
+        return mPrompt != null;
+    }
+
+    /** A prompt button was tapped, or adb answered for it. */
     public void answer(Answer answer) {
         if (mPrompt != null) mPrompt.complete(answer);
     }

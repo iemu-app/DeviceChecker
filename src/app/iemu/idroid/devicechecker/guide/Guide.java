@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package app.iemu.idroid.devicechecker.guide;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.os.Build;
 
-import app.iemu.idroid.devicechecker.R;
 import app.iemu.idroid.devicechecker.Store;
 import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.util.Shell;
@@ -15,63 +12,38 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * The guided run: the checks of this build's device test in order, grouped
- * by the iDroid settings each group needs. The run goes on from the first
- * step without a result since the guided run began; before a group whose
- * settings the boot does not have, it tells the person what to change and
- * stops, and the next run goes on from there after the restart. At the end
- * the person copies the results as text.
+ * The guided run: what a device test still needs a person for, in order. A
+ * computer runs everything else on a connected device (tools/device.py), so a
+ * step belongs here only when it takes the person's hands, ears or judgement,
+ * or the iPhone's own hardware. The run goes on from the first step without a
+ * result since the guided run began, and at the end the person copies the
+ * results as text.
  */
 public final class Guide {
     /** The build this plan tests, in the copied results. */
-    public static final String ROUND = "r101";
+    public static final String ROUND = "r107";
 
-    private static final Needs STANDARD = new Needs("host", false);
-    private static final Needs VPN_COMPATIBLE = new Needs("tproxy", true);
-    private static final Needs OFFLINE = new Needs("null", false);
-    private static final Needs STANDARD_AGAIN = new Needs("host", false);
-
-    private static final Map<String, Needs> STEPS = new LinkedHashMap<>();
-
-    static {
-        // With the usual settings: what needs only the person and iOS.
-        for (String id : new String[] {"now_playing", "audio_control_center", "picture_in_picture",
-                "build_cards", "build_files_sync", "open_link", "build_daily_use", "network"}) {
-            STEPS.put(id, STANDARD);
-        }
-        // One restart: VPN compatible; its boot is the timed one.
-        for (String id : new String[] {"build_boot", "build_vpn_mode", "build_vpn_consent_vpn"}) {
-            STEPS.put(id, VPN_COMPATIBLE);
-        }
-        // Another restart: no network.
-        STEPS.put("build_no_network", OFFLINE);
-        // Back to the usual settings, with the internet.
-        STEPS.put("build_standard_again", STANDARD_AGAIN);
-    }
+    private static final List<String> STEPS = Collections.unmodifiableList(Arrays.asList(
+            "now_playing", "audio_control_center", "build_cards", "vibration", "build_cellular", "build_daily_use"));
 
     private Guide() {
     }
 
     /** The step ids in order. */
     public static List<String> steps() {
-        return Collections.unmodifiableList(new ArrayList<>(STEPS.keySet()));
+        return STEPS;
     }
 
     public static boolean isStep(String id) {
-        return STEPS.containsKey(id);
-    }
-
-    public static Needs needs(String id) {
-        return STEPS.get(id);
+        return STEPS.contains(id);
     }
 
     // The run's state.
@@ -82,62 +54,19 @@ public final class Guide {
         return guide == null || !ROUND.equals(guide.optString("round")) ? 0 : guide.optLong("started_at");
     }
 
-    /** Begins a guided run (again): earlier results stop counting, and boots are recorded. */
-    public static void begin(Context context, Store store) {
+    /** Begins a guided run (again): earlier results stop counting. */
+    public static void begin(Store store) {
         try {
             store.putObject(Store.GUIDE, new JSONObject().put("round", ROUND).put("started_at", System.currentTimeMillis()));
         } catch (JSONException ignored) {
             // A run without a start: every result counts as before.
         }
-        recordBoots(context, true);
-    }
-
-    /** Stops recording boots once nothing of the guided run is left. */
-    public static void end(Context context) {
-        recordBoots(context, false);
-    }
-
-    private static void recordBoots(Context context, boolean on) {
-        context.getPackageManager().setComponentEnabledSetting(new ComponentName(context, BootReceiver.class),
-                on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP);
     }
 
     /** Whether a step's result belongs to this guided run. */
     public static boolean done(Store store, Result result) {
         long started = startedAt(store);
         return started != 0 && result != null && result.finishedAt >= started;
-    }
-
-    // The boot.
-
-    /** Whether the boot under way has what the group needs. */
-    public static boolean fits(Context context, Store store, Needs needs) {
-        if (needs.netMode != null && !needs.netMode.equals(BootState.netMode())) return false;
-        if (needs.freshBoot) {
-            JSONObject boot = BootState.thisBoot(context, store);
-            if (boot == null || boot.optLong("at") < startedAt(store)) return false;
-        }
-        return true;
-    }
-
-    /** What the person changes in iDroid and does for a group the boot does not suit. */
-    public static CharSequence instructions(Context context, Needs needs) {
-        CharSequence settings = settings(context, needs);
-        if (settings.length() == 0) return context.getString(R.string.guide_restart_only);
-        return context.getString(R.string.guide_restart_with, settings);
-    }
-
-    private static CharSequence settings(Context context, Needs needs) {
-        if (needs.netMode == null) return "";
-        int mode = "tproxy".equals(needs.netMode) ? R.string.guide_net_vpn
-                : "null".equals(needs.netMode) ? R.string.guide_net_none : R.string.guide_net_standard;
-        return context.getString(R.string.guide_setting_network, context.getString(mode));
-    }
-
-    /** The boot's network setting as DeviceChecker sees it, for the skipped steps. */
-    public static String seen() {
-        return "network " + BootState.netMode();
     }
 
     // The copied results.
@@ -151,7 +80,7 @@ public final class Guide {
         if (started != 0) out.append(", begun ").append(time.format(new Date(started)));
         out.append('\n').append("Android ").append(Shell.getprop("ro.build.display.id"))
                 .append(" · ").append(Build.MODEL)
-                .append(" · network ").append(BootState.netMode()).append('\n');
+                .append(" · network ").append(netMode()).append('\n');
         int number = 0;
         int open = 0;
         for (String id : steps()) {
@@ -170,5 +99,11 @@ public final class Guide {
         }
         if (open > 0) out.append(open).append(" step(s) not done\n");
         return out.toString();
+    }
+
+    /** host, tproxy or null; an unset or unreadable property is host, iDroid's default. */
+    private static String netMode() {
+        String mode = Shell.getprop("ro.boot.kernarium.net_mode");
+        return mode.isEmpty() || mode.startsWith("(") ? "host" : mode;
     }
 }

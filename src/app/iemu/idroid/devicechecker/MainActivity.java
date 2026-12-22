@@ -225,8 +225,15 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
         if (run != null) {
             boolean clear = intent.getBooleanExtra(Automation.EXTRA_CLEAR, false);
             intent.removeExtra(Automation.EXTRA_RUN);
+            boolean driven = intent.getBooleanExtra(Automation.EXTRA_DRIVEN, false);
             intent.removeExtra(Automation.EXTRA_CLEAR);
-            mSession.automate(run, clear);
+            intent.removeExtra(Automation.EXTRA_DRIVEN);
+            mSession.automate(run, clear, driven);
+        }
+        String answer = intent.getStringExtra(Automation.EXTRA_ANSWER);
+        if (answer != null) {
+            intent.removeExtra(Automation.EXTRA_ANSWER);
+            Automation.answer(mSession, answer);
         }
     }
 

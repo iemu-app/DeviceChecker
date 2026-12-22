@@ -24,7 +24,6 @@ public final class Store {
     public static final String SHARES = "shares";
     public static final String BACKGROUND = "background";
     public static final String GUIDE = "guide";
-    public static final String BOOT = "boot";
 
     private final SharedPreferences mResults;
     private final SharedPreferences mState;

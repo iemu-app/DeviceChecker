@@ -4,8 +4,10 @@ package app.iemu.idroid.devicechecker;
 import android.content.Context;
 import android.util.Log;
 
+import app.iemu.idroid.devicechecker.core.Answer;
 import app.iemu.idroid.devicechecker.core.Check;
 import app.iemu.idroid.devicechecker.core.Kind;
+import app.iemu.idroid.devicechecker.core.Prompt;
 import app.iemu.idroid.devicechecker.core.Result;
 import app.iemu.idroid.devicechecker.report.Report;
 import app.iemu.idroid.devicechecker.report.ReportBuilder;
@@ -23,11 +25,19 @@ import java.util.List;
  * Prompts are answered Skip at once and permissions are never requested. Each
  * check logs START and RESULT lines under the tag DeviceChecker, and the run
  * ends with the report written as usual and a DONE line.
+ *
+ * With --ez driven true a computer plays the person (tools/device.py): each
+ * prompt is shown and logged as "PROMPT ID ANSWERS TEXT", with the answers it
+ * takes as a comma list, and waits for one of them:
+ *
+ *   am start -n app.iemu.idroid.devicechecker/.MainActivity --es answer ANSWER
  */
 final class Automation {
     static final String TAG = "DeviceChecker";
     static final String EXTRA_RUN = "run";
     static final String EXTRA_CLEAR = "clear";
+    static final String EXTRA_DRIVEN = "driven";
+    static final String EXTRA_ANSWER = "answer";
 
     private Automation() {
     }
@@ -59,6 +69,28 @@ final class Automation {
 
     static void started(Check check) {
         Log.i(TAG, "START " + check.id());
+    }
+
+    /** A driven run's prompt, once it can be answered. */
+    static void asked(Check check, Prompt prompt) {
+        StringBuilder answers = new StringBuilder();
+        if (prompt.yes != 0) answers.append(",yes");
+        if (prompt.no != 0) answers.append(",no");
+        if (prompt.again != 0) answers.append(",again");
+        if (prompt.skip != 0) answers.append(",skip");
+        Log.i(TAG, "PROMPT " + check.id() + " " + (answers.length() == 0 ? "none" : answers.substring(1)) + " "
+                + prompt.text.toString().replace('\n', ' ').replace('\r', ' '));
+    }
+
+    /** adb's answer to the open prompt. */
+    static void answer(Session session, String name) {
+        for (Answer answer : new Answer[] {Answer.YES, Answer.NO, Answer.AGAIN, Answer.SKIP}) {
+            if (!answer.name().equalsIgnoreCase(name)) continue;
+            if (session.asking()) session.answer(answer);
+            else Log.e(TAG, "ERROR no prompt is open; ignored answer=" + name);
+            return;
+        }
+        Log.e(TAG, "ERROR unknown answer: " + name);
     }
 
     static void finished(Check check, Result result) {

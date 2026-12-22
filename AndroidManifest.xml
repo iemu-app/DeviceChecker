@@ -6,8 +6,8 @@
      older one as an update. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.iemu.idroid.devicechecker"
-    android:versionCode="5"
-    android:versionName="1.4">
+    android:versionCode="6"
+    android:versionName="1.5">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -20,8 +20,6 @@
          while a foreground service of the mediaProjection type runs. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
-    <!-- The guided run's boot time: guide.BootReceiver, enabled only while a guided run is under way. -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Every check copes with missing hardware, so none of it is required.
          The camera is reached through the capture intents, which need no
@@ -122,17 +120,5 @@
             android:authorities="app.iemu.idroid.devicechecker.capture"
             android:exported="false"
             android:grantUriPermissions="true" />
-
-        <!-- When a boot ended, for the guided run's boot time. Disabled here:
-             Guide enables it while a guided run is under way, so no other
-             boot starts DeviceChecker. -->
-        <receiver
-            android:name=".guide.BootReceiver"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>

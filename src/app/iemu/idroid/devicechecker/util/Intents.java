@@ -14,7 +14,7 @@ import java.util.List;
 public final class Intents {
     /** iDroid's host services, which hand camera, preview, links and shares to iOS. */
     public static final String HOST_PACKAGE = "app.iemu.idroid.host";
-    /** The image's "iOS browser", which hands http(s) links to the device's default browser. */
+    /** The image's "iOS browser", which hands http(s) links to Safari over iDroid. */
     public static final String BROWSER_PACKAGE = "app.iemu.idroid.browser";
 
     private Intents() {
