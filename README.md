@@ -20,20 +20,43 @@ needs it starts, and a denied permission skips that check.
 
 ## Guided test
 
-**Guided test** runs this build's device test (`guide/Guide.java`, the
-**This build** section plus some of the other checks) one step after
-another and goes on from the first step without a result since the guided
-test began. The steps are grouped by the iDroid settings they need (the
-network mode in `ro.boot.kernarium.net_mode` and a boot recorded during
-the test): before a group the boot does not suit, it says what to change,
-and the person restarts the virtual machine and taps **Continue guided
-test**, or skips the group.
+**Guided test** runs what a device test still needs a person for
+(`guide/Guide.java`), one step after another, and goes on from the first step
+without a result since the guided test began: hearing a tone under Control
+Center, the media controls there, the swipe up to iOS over Android's cards,
+haptics, cellular data and a while of everyday use. Everything a computer can
+do and judge is not a step: `tools/device.py` does it in the Simulator or on a
+device ([below](#with-nobody-at-it)).
 
-While a guided test is under way a boot-completed receiver records when
-each boot ended and its settings (the boot time step); it is disabled
-otherwise. **Copy results** copies one line per step, with the person's
-notes, as English text. `Guide.ROUND` names the build the plan tests; a new
-build's test changes the plan and its **This build** checks.
+**Copy results** copies one line per step, with the person's notes, as English
+text. `Guide.ROUND` names the build the plan tests.
+
+## With nobody at it
+
+```sh
+tools/device.py --device NAME [--app iDroidEmu.app] [--apk DeviceChecker.apk] [--checks boot,rotation]
+```
+
+runs DeviceChecker from a Mac with Xcode 27, in a booted Simulator or, over
+Wi-Fi or USB, on an iPhone or iPad in Developer Mode. Each check has one home:
+
+| Where | What |
+|---|---|
+| Simulator | Android's software and what iDroid does with it: web pages, shared files, light and dark, links, rotation, screen capture |
+| Device | what only its hardware or iOS on it has: GPU, video hardware, sensors, real speed, five minutes suspended, a listener another computer reaches |
+| Guided test | what takes a person's hands, ears or judgement, or hardware the test device lacks |
+
+A new check goes to the first of these that can answer it. The tool runs the
+checks of the place it is pointed at. It starts a test guest of its own through
+`devicectl`, reaches Android over adb, runs the automatic checks, and does what
+the interactive ones ask of the person: it turns the device, stays away in
+another application, opens the page the app serves, scrolls the web page, looks
+at the video and compares screenshots with where Android put things. `boot`,
+`appearance` and `files_sync` are its own. Results, screenshots and iDroid's
+console go to a folder; the exit status is 1 when anything failed. The checks
+that sound (`--sound`) or change the clipboard, which iOS shares with the
+owner's other devices (`--clipboard`), run only when asked for. iDroid Emu must
+be new enough to know `ANDARIUM_ADB_KEY`, and development-signed for a device.
 
 ## Automation
 
@@ -56,12 +79,20 @@ are all missing is skipped. Grant them beforehand if needed, for example
 Android's consent screen then grants the capture without showing itself
 (`adb shell appops reset app.iemu.idroid.devicechecker` undoes it).
 
+With `--ez driven true` a computer plays the person instead: each prompt is
+shown and logged as `PROMPT <id> <answers> <text>`, with the answers it takes
+(`yes`, `no`, `again`, `skip`), and waits for
+
+```sh
+adb shell am start -n app.iemu.idroid.devicechecker/.MainActivity --es answer yes
+```
+
+or for the check to see what it waits for. `tools/device.py` does this.
+
 `auto` runs the automatic checks, which need no person at all:
-`build_boot`, `build_no_network`, `build_standard_again`,
 `system`, `cpu`, `memory`, `storage`, `gpu`, `ui`, `decode_h264`, `decode_hevc`,
 `video_playback`, `encode_h264`, `codecs`, `aac`, `clearkey`, `location`,
-`spell_checker`, `network`, `vpn_consent`. Every `build_` one skips without
-the recorded boot or network setting it needs. `ui` and `video_playback` need
+`spell_checker`, `network`, `vpn_consent`. `ui` and `video_playback` need
 DeviceChecker on screen; `location` needs a location permission; `network`
 answers its optional "Run again" with Done; `vpn_consent` skips in tproxy mode; `spell_checker` fails while iDroid
 Emu's host services do not answer. A check's kind is `Kind` in its constructor.
@@ -79,6 +110,7 @@ Log lines (tag `DeviceChecker`), also written for runs started on screen:
 
 ```text
 START <id>
+PROMPT <id> <yes,no,again,skip> <text>          (driven runs)
 RESULT <id> <PASS|WARN|FAIL|SKIP|INFO> <duration_ms> <summary>
 DONE pass=N warn=N fail=N skip=N report=/storage/emulated/0/Download/DeviceChecker/report-….md
 ```
