@@ -293,6 +293,9 @@ public final class MainActivity extends Activity implements Session.Screen, Sess
         boolean running = mSession.isRunning();
         mAdapter.notifyDataSetChanged();
         mRunAll.setText(running ? R.string.stop : R.string.run_all);
+        // A run keeps the display on, and iDroid the device with it: a device
+        // that locks itself ends a run nobody touches.
+        mRunAll.setKeepScreenOn(running);
         mReport.setEnabled(!running);
         mClear.setEnabled(!running);
         int[] guided = mSession.guidedProgress();

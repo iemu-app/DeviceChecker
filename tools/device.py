@@ -29,8 +29,10 @@ cannot judge it skips.
 counterpart in the application.
 
 Needs macOS with Xcode 27's devicectl, adb, and a booted Simulator, or a device
-in Developer Mode that is unlocked and stays so with a development-signed iDroid
-Emu. Nothing else is installed: images are read through sips.
+in Developer Mode that is unlocked, with a development-signed iDroid Emu.
+DeviceChecker keeps the display on while it runs a check; for an installation
+(--app), set the device's Auto-Lock to Never. Nothing else is installed: images
+are read through sips.
 
 By default nothing sounds, vibrates or touches the clipboard, which iOS shares
 with its owner's other devices; --sound and --clipboard add those checks. Only
@@ -110,6 +112,11 @@ class Host:
 
     def unlocked(self):
         return bool(self.simulator) or not self.ctl("info", "lockState").get("passcodeRequired", True)
+
+    def close(self):
+        if self.launched:
+            self.launched.terminate()
+        (self.out / ".devicectl.json").unlink(missing_ok=True)
 
     def install(self, app):
         self.ctl("install", "app", str(app), timeout=3600)
@@ -592,10 +599,12 @@ def main():
     results = {}
     try:
         if not host.unlocked():
-            raise Failure("the device is locked: unlock it and keep it awake")
+            raise Failure("the device is locked: unlock it")
         if options.app:
             print("installing …", flush=True)
             host.install(options.app)
+            if not host.unlocked():
+                raise Failure("the device locked itself during the installation: unlock it, and set Auto-Lock to Never")
         host.start({
             "ANDARIUM_START": "normal", "ANDARIUM_GUEST_INSTANCE": options.instance, "ANDARIUM_HAPTICS": "0",
             # The key alone: the comment names its owner.
@@ -635,14 +644,12 @@ def main():
         results["run"] = {"status": "FAIL", "seconds": 0, "summary": str(error), "evidence": []}
         print(f"FAIL {error}", file=sys.stderr)
     finally:
-        (out / ".devicectl.json").unlink(missing_ok=True)
+        host.close()
         (out / "results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
         rows = [f"| {check} | {r['status']} | {r['seconds']:.1f} s | {r['summary']} | {'; '.join(r['evidence'])} |"
                 for check, r in results.items()]
         (out / "results.md").write_text(
             "| Check | Result | Took | Summary | Evidence |\n|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
-        if host.launched:
-            host.launched.terminate()
     counts = {status: sum(r["status"] == status for r in results.values()) for status in ("PASS", "INFO", "WARN", "FAIL", "SKIP")}
     print(", ".join(f"{count} {status}" for status, count in counts.items() if count), "→", out)
     return 1 if counts["FAIL"] else 0
