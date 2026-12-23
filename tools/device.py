@@ -77,6 +77,8 @@ HARDWARE = ("system", "cpu", "memory", "storage", "gpu", "ui", "decode_h264", "d
             "encode_h264", "codecs", "clearkey")
 SOUND = ("picture_in_picture",)
 CLIPBOARD = ("clipboard_to_ios",)
+#: What a check needs of iDroid that a person would set for it: a launch of its own has it.
+NEEDS = {"picture_in_picture": {"ANDARIUM_BACKGROUND_MODES": "pictureInPicture"}}
 
 
 class Failure(Exception):
@@ -113,29 +115,36 @@ class Host:
     def unlocked(self):
         return bool(self.simulator) or not self.ctl("info", "lockState").get("passcodeRequired", True)
 
-    def close(self):
+    def stop(self):
+        """Lets go of the console of the launch before; the next launch ends the application."""
         if self.launched:
             self.launched.terminate()
+            self.launched.wait()
+
+    def close(self):
+        self.stop()
         (self.out / ".devicectl.json").unlink(missing_ok=True)
 
     def install(self, app):
         self.ctl("install", "app", str(app), timeout=3600)
 
-    def start(self, settings):
-        """Starts iDroid anew with these launch settings; its console goes to console.log."""
+    def start(self, settings, console="console.log"):
+        """Starts iDroid anew with these launch settings; its console goes to this file."""
+        self.stop()
         environment = dict(os.environ, **{"DEVICECTL_CHILD_" + name: value for name, value in settings.items()})
-        self.console = self.out / "console.log"
+        self.console = self.out / console
         self.launched = subprocess.Popen(
             ["xcrun", "devicectl", "device", "process", "launch", "--console", "--terminate-existing",
              "--device", self.device, BUNDLE],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=environment)
         self.console.write_bytes(b"")
-        threading.Thread(target=self.keep, args=(self.launched.stdout,), daemon=True).start()
+        threading.Thread(target=self.keep, args=(self.launched.stdout, self.console), daemon=True).start()
 
-    def keep(self, stream):
+    @staticmethod
+    def keep(stream, console):
         """Writes the console's lines with the seconds since the launch."""
         begun = time.monotonic()
-        with open(self.console, "ab", buffering=0) as log:
+        with open(console, "ab", buffering=0) as log:
             for line in stream:
                 log.write(b"%8.2f " % (time.monotonic() - begun) + line)
 
@@ -573,6 +582,21 @@ def automatic(driver, ids):
     raise Failure("the automatic checks did not finish within 600 s")
 
 
+def launch(host, options, needs, console):
+    """Starts the test guest, with what a check `needs` of the launch, and connects to it."""
+    host.start({
+        "ANDARIUM_START": "normal", "ANDARIUM_GUEST_INSTANCE": options.instance, "ANDARIUM_HAPTICS": "0",
+        # The key alone: the comment names its owner.
+        "ANDARIUM_ADB_KEY": options.adb_key.read_text().split()[0], **needs}, console)
+    host.wait_for(r"boot reached ready", 300)
+    place, port = host.wait_for(r"adb is open to the launch's key at (.+):(\d+)", 60).groups()
+    addresses = ["127.0.0.1"] if host.simulator else [options.address] if options.address else place.split(", ")
+    guest = Guest.reach(addresses, port)
+    guest.shell("settings put global stay_on_while_plugged_in 7; settings put system screen_off_timeout 1800000")
+    guest.shell("input keyevent WAKEUP; wm dismiss-keyguard")
+    return guest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=f"In the Simulator: {', '.join(SIMULATOR)}. On a device: {', '.join(DEVICE)}. "
                                             f"Only when asked for: {', '.join(SOUND + CLIPBOARD)}.")
@@ -605,24 +629,19 @@ def main():
             host.install(options.app)
             if not host.unlocked():
                 raise Failure("the device locked itself during the installation: unlock it, and set Auto-Lock to Never")
-        host.start({
-            "ANDARIUM_START": "normal", "ANDARIUM_GUEST_INSTANCE": options.instance, "ANDARIUM_HAPTICS": "0",
-            # The key alone: the comment names its owner.
-            "ANDARIUM_ADB_KEY": options.adb_key.read_text().split()[0]})
-        host.wait_for(r"boot reached ready", 300)
-        place, port = host.wait_for(r"adb is open to the launch's key at (.+):(\d+)", 60).groups()
-        addresses = ["127.0.0.1"] if host.simulator else [options.address] if options.address else place.split(", ")
-        guest = Guest.reach(addresses, port)
-        guest.shell("settings put global stay_on_while_plugged_in 7; settings put system screen_off_timeout 1800000")
-        guest.shell("input keyevent WAKEUP; wm dismiss-keyguard")
-        if options.apk:
-            guest.adb("uninstall", PACKAGE, check=False)
-            guest.adb("install", str(options.apk), timeout=120)
-        guest.shell(f"appops set {PACKAGE} PROJECT_MEDIA allow")
-        driver = Driver(host, guest, options.instance)
         upright = host.orientation()
         alone = ("boot", "appearance", "files_sync")
+        guest = needs = None
         for check in checks:
+            if guest is None or needs != NEEDS.get(check):
+                needs = NEEDS.get(check)
+                guest = launch(host, options, needs or {}, f"console_{check}.log" if needs else "console.log")
+                if options.apk:
+                    guest.adb("uninstall", PACKAGE, check=False)
+                    guest.adb("install", str(options.apk), timeout=120)
+                    options.apk = None
+                guest.shell(f"appops set {PACKAGE} PROJECT_MEDIA allow")
+                driver = Driver(host, guest, options.instance)
             print(check, flush=True)
             if check == "auto":
                 results.update(automatic(driver, SOFTWARE if host.simulator else HARDWARE))
