@@ -253,12 +253,16 @@ class Guest:
         """DeviceChecker's lines since the log was cleared."""
         return self.adb("logcat", "-d", "-v", "raw", "-s", "DeviceChecker").splitlines()
 
-    def bounds(self, kind):
-        """The screen rectangle of the first view whose class name ends with `kind`."""
+    def bounds(self, *kinds):
+        """The screen rectangle of the first view of each kind: the end of its class name, or an "id/name"."""
         self.shell("uiautomator dump /data/local/tmp/ui.xml")
         text = self.shell("cat /data/local/tmp/ui.xml")
-        found = re.search(r'class="[^"]*%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % kind, text)
-        return tuple(map(int, found.groups())) if found else None
+        areas = []
+        for kind in kinds:
+            named = r'(?:resource-id="[^"]*:%s"|class="[^"]*%s")' % (kind, kind)
+            found = re.search(named + r'[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', text)
+            areas.append(tuple(map(int, found.groups())) if found else None)
+        return areas[0] if len(kinds) == 1 else areas
 
 
 class Picture:
@@ -339,8 +343,11 @@ class Driver:
         before = self.host.orientation()
         target = "portrait" if before.startswith("landscape") else "landscapeLeft"
         self.host.ctl("orientation", "set", target)
-        self.note(f"turned from {before} to {target}")
         time.sleep(3)
+        if self.host.orientation() != target:
+            # iOS believes the motion sensor of a device that stands upright.
+            raise Failure(f"iOS keeps {before}: lay the device flat")
+        self.note(f"turned from {before} to {target}")
         self.look("rotation")
 
     def lan_listener(self, number, text):
@@ -400,33 +407,47 @@ class Driver:
             after = self.guest.bounds("WebView")
             self.note(f"a swipe on the page moved the list by {after[1] - top} px")
             return "yes" if after[1] == top else "no"
-        worst = 0
+        worst, tops = 0, set()
         for step in (120, 120, -240, -120):
-            self.guest.shell(f"input swipe {width // 2} {height * 7 // 10} {width // 2} {height * 7 // 10 - step} 400")
+            # The swipe starts on the list's own lines: on a phone the page takes the middle of what the prompt leaves.
+            around, view, panel = self.guest.bounds("ScrollView", "WebView", "id/prompt")
+            start = (around[1] + view[1]) // 2 if view[1] - around[1] > 100 else (view[3] + panel[1]) // 2
+            self.guest.shell(f"input swipe {width // 4} {start} {width // 4} {start - step} 400")
             time.sleep(1.5)
-            view = self.guest.bounds("WebView")
+            view, panel = self.guest.bounds("WebView", "id/prompt")
             seen = self.look(f"webview_region_{len(self.evidence)}").box(0x00A693)
             if not view or not seen:
                 self.note("the page or its view is not on the screen")
                 return "no"
-            worst = max(worst, *(abs(a - b) for a, b in zip(view, seen)))
-        self.note(f"the page was at most {worst} px off its place at four scroll positions")
+            # The prompt covers the lower end of the list, and what is under it cannot be seen.
+            shown = (*view[:3], min(view[3], panel[1]))
+            tops.add(view[1])
+            worst = max(worst, *(abs(a - b) for a, b in zip(shown, seen)))
+        self.note(f"the page was at most {worst} px off its place at {len(tops)} scroll positions")
+        if len(tops) < 3:
+            raise Failure("the list did not scroll")
         return "yes" if worst <= 4 else "no"
 
     def video_layer(self, number, text):
+        # The box moves along the picture's top; turned a quarter, down its right side, where a phone's prompt covers the end.
         time.sleep(1.5)
-        first = self.look(f"video_layer_{number}a", 1200)
-        box = first.box(0x2D5FA0, 30)
-        time.sleep(0.7)
-        second = self.look(f"video_layer_{number}b", 1200)
-        yellow = [picture.box(0xF2C14E, 40) for picture in (first, second)]
-        if not box or not all(yellow):
+        boxes = []
+        for shot in "abcdefgh":
+            picture = self.look(f"video_layer_{number}{shot}", 1200)
+            box, blue = picture.box(0xF2C14E, 40), picture.box(0x2D5FA0, 30)
+            if box and blue:
+                boxes.append(box)
+            if len(boxes) == 3:
+                break
+            time.sleep(0.4)
+        if len(boxes) < 3:
             self.note("the picture or its yellow box is not on the screen")
             return "no"
-        wide = (box[2] - box[0]) > (box[3] - box[1])
-        moved = max(abs(a - b) for a, b in zip(*yellow))
-        self.note(f"picture {box[2] - box[0]}x{box[3] - box[1]}, its yellow box moved {moved} px")
-        return "yes" if wide == (number == 1) and moved > 3 else "no"
+        across, down = (max(box[side] for box in boxes) - min(box[side] for box in boxes) for side in (0, 1))
+        self.note(f"the yellow box moved {across} px across and {down} px down")
+        if number == 1:
+            return "yes" if across > 3 and down <= 2 else "no"
+        return "yes" if down > 3 and across <= 2 and min(box[0] for box in boxes) > picture.width // 2 else "no"
 
     def picture_in_picture(self, number, text):
         if number == 3:
