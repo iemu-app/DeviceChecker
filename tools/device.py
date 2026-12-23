@@ -119,7 +119,12 @@ class Host:
         """Lets go of the console of the launch before; the next launch ends the application."""
         if self.launched:
             self.launched.terminate()
-            self.launched.wait()
+            try:
+                self.launched.wait(5)
+            except subprocess.TimeoutExpired:
+                # On a Simulator devicectl goes on with the application's console.
+                self.launched.kill()
+                self.launched.wait()
 
     def close(self):
         self.stop()
